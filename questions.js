@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, muziek lastiger, steden makkelijker";
+window.QUIZ_VERSION = "18 dec, schattingen met grote getallen";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -17,7 +17,7 @@ window.QUIZ = {
       hero: 5531672,
       theme: { bg: "#232427", panel: "#2e3034", ink: "#efe9df", muted: "#a59d91", accent: "#c19a6b" },
       questions: [
-        { t: "est", q: "Hoeveel botten heeft een volwassen mens?", a: 206, unit: "botten" },
+        { t: "est", q: "Hoe lang is de evenaar?", a: 40075, unit: "km", show: "40.075 km" },
         { t: "open", q: "Wat is de hoofdstad van Canada?", a: ["ottawa"], show: "Ottawa" },
         { t: "mc", q: "Welk land heeft de meeste tijdzones, overzeese gebieden meegeteld?", o: ["Rusland", "Verenigde Staten", "Frankrijk", "China"], a: 2, show: "Frankrijk (12 tijdzones)" },
         { t: "open", q: "Welk scheikundig element heeft het symbool Au?", a: ["goud", "gold", "aurum"], show: "Goud" },
@@ -34,7 +34,7 @@ window.QUIZ = {
       hero: 3916058,
       theme: { bg: "#241c25", panel: "#302531", ink: "#f1e8ea", muted: "#ab9ca8", accent: "#c8a24a" },
       questions: [
-        { t: "est", q: "In welk jaar kwam dit nummer uit?", a: 1975, unit: "", show: "1975 (Queen – Bohemian Rhapsody)",
+        { t: "est", q: "Queen speelde dit nummer in 1985 op Live Aid in het Wembley-stadion. Hoeveel mensen stonden daar?", a: 72000, unit: "mensen", show: "Ongeveer 72.000 mensen (Queen – Bohemian Rhapsody)",
           audio: { id: 6781027645, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/10/de/4410de9b-4b10-c763-baf8-c4911c032248/mzaf_3700911105004619705.plus.aac.p.m4a" } },
         { t: "open", q: "Wie zingt dit?", a: ["kate bush", "bush"], show: "Kate Bush – Running Up That Hill",
           audio: { id: 1675375090, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/b4/87/9db487bc-9aa6-390d-911d-7e234bc227f0/mzaf_571823162673168934.plus.aac.p.m4a" } },
@@ -60,7 +60,7 @@ window.QUIZ = {
       hero: 2662116,
       theme: { bg: "#19212e", panel: "#232c3b", ink: "#eef0f2", muted: "#98a2b1", accent: "#d8c3a0" },
       questions: [
-        { t: "est", q: "Hoe hoog is de Eiffeltoren?", img: 1461974, a: 330, unit: "meter", show: "330 meter (met antennes)" },
+        { t: "est", q: "Hoeveel ton ijzer zit er in de Eiffeltoren?", img: 1461974, a: 7300, unit: "ton", show: "7.300 ton" },
         { t: "open", q: "In welke stad staat dit?", img: 2064827, a: ["rome", "roma"], show: "Rome (Colosseum)" },
         { t: "open", q: "In welke stad staat deze kerk?", img: 14365080, a: ["barcelona"], show: "Barcelona (Sagrada Família)" },
         { t: "open", q: "In welke stad staat deze brug?", img: 3566419, a: ["londen", "london"], show: "Londen (Tower Bridge)" },
@@ -77,7 +77,7 @@ window.QUIZ = {
       hero: 7991321,
       theme: { bg: "#241718", panel: "#311f20", ink: "#f2e6e3", muted: "#ad9894", accent: "#d0644f" },
       questions: [
-        { t: "est", q: "In welk jaar kwam de eerste Shrek-film uit?", a: 2001, unit: "" },
+        { t: "est", q: "Hoeveel dollar bracht Avatar (2009) wereldwijd op in de bioscoop?", a: 2923706026, unit: "dollar", show: "2,92 miljard dollar" },
         { t: "open", q: "Van welke serie is dit de titelmuziek?", a: ["game of thrones", "got"], show: "Game of Thrones",
           audio: { id: 1440799057, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/61/28/ad/6128ade4-d49a-3811-df92-b231bb3b3803/mzaf_1140403213038657471.plus.aac.p.m4a" } },
         { t: "mc", q: "Uit welke film komt deze muziek?", o: ["Interstellar", "Inception", "Dunkirk", "Oppenheimer"], a: 1, show: "Inception (Hans Zimmer – Time)",
@@ -98,7 +98,7 @@ window.QUIZ = {
       hero: 16064240,
       theme: { bg: "#261f17", panel: "#33291e", ink: "#f3ebdf", muted: "#ad9f8b", accent: "#d99a3e" },
       questions: [
-        { t: "est", q: "Hoeveel milliliter zit er in een Engelse pint?", a: 568, unit: "ml" },
+        { t: "est", q: "Hoeveel liter bier ging er op het Oktoberfest van 2026 doorheen?", a: 6700000, unit: "liter", show: "Ongeveer 6,7 miljoen liter" },
         { t: "mc", q: "Welke bessen geven gin en jenever hun smaak?", o: ["Vlierbessen", "Jeneverbessen", "Bramen", "Kruisbessen"], a: 1 },
         { t: "mc", q: "In welk land drinken ze per inwoner het meeste bier?", o: ["Duitsland", "België", "Ierland", "Tsjechië"], a: 3 },
         { t: "mc", q: "Welke cocktail is dit?", img: 31495463, o: ["Negroni", "Tequila Sunrise", "Aperol Spritz", "Mojito"], a: 2 },

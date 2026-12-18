@@ -34,14 +34,19 @@ function applyTheme(r) {
 }
 // Getallen voor schattingsvragen: "1.250", "1250", "3,5" en "3.5" mogen allemaal.
 function parseNum(v) {
-  let t = String(v ?? "").trim().replace(/\s/g, "");
+  let t = String(v ?? "").toLowerCase().replace(/\s/g, "");
+  // woorden als "2,5 miljoen", "72k" of "3 mld" mogen ook
+  const mult = [[/miljard|mld|billion|bn/, 1e9], [/miljoen|mln|million|mio/, 1e6], [/duizend|thousand|k$/, 1e3]].find(([re]) => re.test(t))?.[1] || 1;
+  t = t.replace(/[^0-9.,-]/g, "");
   if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
   t = t.replace(",", ".");
   const n = /^-?\d*\.?\d+$/.test(t) ? parseFloat(t) : NaN;
-  return Number.isFinite(n) ? n : null;
+  return Number.isFinite(n) ? Math.round(n * mult * 100) / 100 : null;
 }
 const fmtNum = n => Number(n).toLocaleString("nl-NL", { maximumFractionDigits: 2, useGrouping: Math.abs(n) >= 10000 });
-const withUnit = (q, n) => fmtNum(n) + (q.unit ? " " + q.unit : "");
+// Leesbare grote getallen: 2.923.706.026 wordt "2,92 miljard".
+const bigNum = n => { const a = Math.abs(n); return a >= 1e9 ? fmtNum(Math.round(n / 1e7) / 100) + " miljard" : a >= 1e6 ? fmtNum(Math.round(n / 1e4) / 100) + " miljoen" : fmtNum(n); };
+const withUnit = (q, n) => bigNum(n) + (q.unit ? " " + q.unit : "");
 function answerText(q) {
   if (q.show) return q.show;
   if (q.t === "est") return withUnit(q, q.a);
@@ -81,7 +86,7 @@ function grade(q, v) {
     return words <= n.split(" ").length + 2 && (` ${g} `).includes(` ${n} `);
   });
 }
-window.__grade = grade; // voor tests
+window.__grade = grade; window.__parseNum = parseNum; // voor tests
 
 // ---------- verbinding ----------
 // Host publiceert de stand op ".../state" (bewaard voor nieuwkomers); teams sturen op ".../team".
@@ -200,7 +205,8 @@ function qTag(S, q) {
   return S.shot ? `<p class="shottag">Shotvraag · fout is een shotje</p>` : "";
 }
 function estLines(S, q, max = 12) {
-  return (S.est || []).slice(0, max).map((x, i) => `<li><span class="pl">${i + 1}</span><b>${esc(teamName(S, x.id))}</b> ${x.v === null ? "<span class='muted'>geen antwoord</span>" : `${esc(withUnit(q, x.v))} <span class="muted">(${x.d === 0 ? "precies goed!" : esc(fmtNum(x.d)) + " ernaast"})</span>`}</li>`).join("");
+  const E = S.est || [];
+  return E.slice(0, max).map((x, i) => `<li><span class="pl">${i + 1}</span><b>${esc(teamName(S, x.id))}</b> ${x.v === null ? "<span class='muted'>geen antwoord</span>" : `${esc(withUnit(q, x.v))} <span class="muted">(${x.d === 0 ? "precies goed!" : esc(bigNum(x.d)) + " ernaast"}${E[i - 1] && E[i - 1].d === x.d ? ", gelijk maar later" : E[i + 1] && E[i + 1].d === x.d ? ", gelijk maar eerder" : ""})</span>`}</li>`).join("");
 }
 function pickLines(S) {
   const P = S.pick; if (!P) return "";
@@ -293,7 +299,8 @@ function hostView() {
   function finalizeEst() {
     if (cur()?.t !== "est") return;
     const a = H.ans[qk(H.r, H.q)] || {}, rank = estRank(), best = rank[0]?.d;
-    for (const x of rank) if (a[x.id]) a[x.id].ok = Number.isFinite(best) && x.d === best;
+    // Bij een gelijke afstand wint wie het eerst antwoordde (de rangorde is daar al op gesorteerd).
+    for (const x of rank) if (a[x.id]) a[x.id].ok = Number.isFinite(best) && x.id === rank[0].id;
   }
   function closeQ() { H.phase = "closed"; finalizeEst(); }
   // Shotjes kiezen na de schattingsvraag: dichtstbij kiest eerst.
@@ -776,7 +783,7 @@ function teamView(code) {
           const input = q.t === "mc"
             ? `<div class="tops">${q.o.map((o, i) => `<button class="opt" data-v="${i}"><b>${LETTERS[i]}</b>${esc(o)}</button>`).join("")}</div>`
             : q.t === "est"
-            ? `<form id="openF"><input id="openA" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="Jullie schatting${q.unit ? " in " + esc(q.unit) : ""}"><button class="primary">Verstuur</button></form>`
+            ? `<form id="openF"><input id="openA" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="Jullie schatting${q.unit ? " in " + esc(q.unit) : ""} (bijv. 2,5 miljoen)"><button class="primary">Verstuur</button></form>`
             : `<form id="openF"><input id="openA" maxlength="80" autocomplete="off" placeholder="Jullie antwoord"><button class="primary">Verstuur</button></form>`;
           tm.innerHTML = `${img}<div class="card">${qTag(S, q)}<p class="eyebrow">${esc(round.title)} · ${esc(qLabel(S.r, S.q))}</p>
             <h1>${esc(q.q)}</h1>${q.audio ? '<p class="muted">Luister naar het fragment op het grote scherm.</p>' : ""}
@@ -842,7 +849,7 @@ function teamView(code) {
     const ver2 = $("#verdict");
     if (ver2 && S.phase === "reveal" && S.est) {
       const i = S.est.findIndex(x => x.id === me.id), x = S.est[i];
-      if (x && x.v !== null) ver2.insertAdjacentHTML("beforeend", `<p>Jullie zaten er ${x.d === 0 ? "precies op" : esc(fmtNum(x.d)) + " naast"}: plek ${i + 1} van ${S.est.length}.${S.dk && S.dk !== "uit" ? " Zo meteen kiezen jullie een shotje." : ""}</p>`);
+      if (x && x.v !== null) ver2.insertAdjacentHTML("beforeend", `<p>Jullie zaten er ${x.d === 0 ? "precies op" : esc(bigNum(x.d)) + " naast"}: plek ${i + 1} van ${S.est.length}.${S.dk && S.dk !== "uit" ? " Zo meteen kiezen jullie een shotje." : ""}</p>`);
     }
     const th = $("#thand");
     if (th) th.textContent = S.phase === "end" && S.dk && S.dk !== "uit" && placeOf(S.teams, me.id) === 1 ? "Als winnaar mogen jullie een shotje uitdelen aan een team naar keuze." : "";
