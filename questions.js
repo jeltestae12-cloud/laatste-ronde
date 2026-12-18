@@ -2,10 +2,10 @@
 // t: "mc" (meerkeuze, a = index van het goede antwoord), "open" (a = lijst met goede antwoorden)
 // of "est" (schattingsvraag: a = het getal, unit = eenheid; wie het dichtst bij zit wint).
 // De schattingsvraag staat vooraan: hij opent de ronde, daarna volgen de 8 gewone vragen.
-// img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink).
+// img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink; rate: 0.72 speelt vertraagd af, 1.45 versneld).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, quizmaster drinkt mee";
+window.QUIZ_VERSION = "18 dec, nichere muziek + topografie";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -36,39 +36,39 @@ window.QUIZ = {
       questions: [
         { t: "est", q: "Queen speelde dit nummer in 1985 op Live Aid in het Wembley-stadion. Hoeveel mensen stonden daar?", a: 72000, unit: "mensen", show: "Ongeveer 72.000 mensen (Queen – Bohemian Rhapsody)",
           audio: { id: 6781027645, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/10/de/4410de9b-4b10-c763-baf8-c4911c032248/mzaf_3700911105004619705.plus.aac.p.m4a" } },
-        { t: "open", q: "Wie zingt dit?", a: ["kate bush", "bush"], show: "Kate Bush – Running Up That Hill",
-          audio: { id: 1675375090, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/b4/87/9db487bc-9aa6-390d-911d-7e234bc227f0/mzaf_571823162673168934.plus.aac.p.m4a" } },
-        { t: "mc", q: "Op welk album van deze band staat dit nummer?", o: ["Hot Fuss", "Sam's Town", "Day & Age", "Battle Born"], a: 0, show: "Hot Fuss (The Killers – Mr. Brightside)",
-          audio: { id: 1526194192, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/17/4e/5b174e80-1047-7214-1077-d822ba1f9520/mzaf_5975692497663881329.plus.aac.p.m4a" } },
-        { t: "mc", q: "Wie zingt er in dit nummer?", o: ["John Legend", "Aloe Blacc", "Pharrell Williams", "Sam Smith"], a: 1, show: "Aloe Blacc (Avicii – Wake Me Up)",
-          audio: { id: 1440872929, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/68/1e/60/681e601f-e1f2-4ebb-37de-adf00bdf57b6/mzaf_8266263075137964740.plus.aac.p.m4a" } },
-        { t: "mc", q: "Uit welke Engelse stad komt deze band?", o: ["Manchester", "Liverpool", "Sheffield", "Leeds"], a: 2, show: "Sheffield (Arctic Monkeys – Do I Wanna Know?)",
-          audio: { id: 663097965, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/71/cb/ba/71cbbaa1-016b-0e73-dfc2-9f4ede9ddfc0/mzaf_16266777024198047150.plus.aac.p.m4a" } },
-        { t: "mc", q: "Wat gebeurde er met dit nummer op het Songfestival?", o: ["Het won", "Het werd laatste", "Het werd gediskwalificeerd", "Het werd tweede"], a: 2, show: "Joost werd vóór de finale gediskwalificeerd (Europapa, 2024)",
-          audio: { id: 1732041802, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4a/76/8f/4a768fb6-1ccc-539c-cb75-1d0e84345e0a/mzaf_10046446371916706924.plus.aac.p.m4a" } },
-        { t: "mc", q: "Uit welke stad komt dit hiphopduo?", o: ["Houston", "Atlanta", "Memphis", "New Orleans"], a: 1, show: "Atlanta (OutKast – Hey Ya!)",
-          audio: { id: 1774799818, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/90/59/7b9059ba-a8f2-2540-5bbb-d63a178bd8ce/mzaf_1797078659976130902.plus.aac.p.m4a" } },
-        { t: "mc", q: "In welk jaar kwam dit nummer uit?", o: ["1975", "1977", "1979", "1981"], a: 1, show: "1977 (Fleetwood Mac – Dreams)",
-          audio: { id: 594061856, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/37/e7/d437e72a-c41b-332c-f196-bee295a9d673/mzaf_11574904347171701919.plus.aac.p.m4a" } },
-        { t: "mc", q: "Wie produceerde dit nummer?", o: ["Max Martin", "Jack Antonoff", "Finneas", "Mark Ronson"], a: 2, show: "Finneas, haar broer (Billie Eilish – bad guy)",
-          audio: { id: 1450695739, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/87/1f/c3871f7e-3260-d615-1c66-5fdca2c3a48f/mzaf_10721331211699880949.plus.aac.p.m4a" } }
+        { t: "open", q: "Welk nummer hoor je hier? (vertraagd)", a: ["never gonna give you up", "never gonna give u up"], show: "Never Gonna Give You Up – Rick Astley (rickroll!)",
+          audio: { id: 1624945512, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/df/d0/f4dfd0bf-357f-558c-07b3-7b59400fff62/mzaf_11202855818963280395.plus.aac.p.m4a", rate: 0.72 } },
+        { t: "open", q: "Welk Frans duo wordt in dit nummer gesampled?", a: ["daft punk"], show: "Daft Punk (Kanye West – Stronger)",
+          audio: { id: 1442846328, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9e/cc/69/9ecc6918-a8dc-354f-909f-ccc20a0a7a33/mzaf_7863921970418240507.plus.aac.p.m4a" } },
+        { t: "mc", q: "Dit nummer is gebaseerd op een nummer van wie?", o: ["Marvin Gaye", "Stevie Wonder", "Prince", "Michael Jackson"], a: 1, show: "Stevie Wonder – Pastime Paradise (Coolio – Gangsta's Paradise)",
+          audio: { id: 1604646670, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/db/4b/4f/db4b4ff6-5fb3-fb50-7dbb-ea4c45ffdab5/mzaf_6510633620048230208.plus.aac.p.m4a" } },
+        { t: "open", q: "Uit welke game komt deze muziek?", a: ["minecraft"], show: "Minecraft (C418 – Sweden)",
+          audio: { id: 1867885632, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/af/31/01/af310107-0572-ec8a-0e8b-d99035407230/mzaf_13152283240780583171.plus.aac.p.m4a" } },
+        { t: "mc", q: "Ook dit is een cover. Wie zong het origineel?", o: ["Aretha Franklin", "Gloria Jones", "Diana Ross", "Dusty Springfield"], a: 1, show: "Gloria Jones (Soft Cell – Tainted Love)",
+          audio: { id: 1440517679, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/21/ba/2421ba35-1d77-9a2b-2e6e-d83af784eec3/mzaf_12069175805349111010.plus.aac.p.m4a" } },
+        { t: "open", q: "Welk nummer hoor je hier? (versneld)", a: ["africa"], show: "Africa – Toto",
+          audio: { id: 185717604, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/3d/07/bb3d07a3-b3af-2c99-5c9f-eb72796268c2/mzaf_11871467005041854011.plus.aac.p.m4a", rate: 1.45 } },
+        { t: "mc", q: "Iedereen kent deze tune. Maar welke band speelt hem?", o: ["The Lumineers", "The Rembrandts", "The Proclaimers", "The Cranberries"], a: 1, show: "The Rembrandts (Friends – I'll Be There for You)",
+          audio: { id: 373221221, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/e4/9e/d1e49e0b-ff45-ed0e-fa77-5b6e9a5a7ecd/mzaf_10467587259594931193.plus.aac.p.m4a" } },
+        { t: "mc", q: "Dit is een cover. Wie maakte het origineel?", o: ["Depeche Mode", "Nine Inch Nails", "The Cure", "Pearl Jam"], a: 1, show: "Nine Inch Nails (Johnny Cash – Hurt)",
+          audio: { id: 1440811252, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/60/f9/0560f982-4780-b042-d152-3d7d458ed070/mzaf_703203013366933038.plus.aac.p.m4a" } }
       ]
     },
     {
-      title: "Wereld in beeld",
-      sub: "Waar staan we?",
-      hero: 2662116,
+      title: "Topografie",
+      sub: "Waar ligt dat ook alweer?",
+      hero: 14974640,
       theme: { bg: "#19212e", panel: "#232c3b", ink: "#eef0f2", muted: "#98a2b1", accent: "#d8c3a0" },
       questions: [
-        { t: "est", q: "Hoeveel ton ijzer zit er in de Eiffeltoren?", img: 1461974, a: 7300, unit: "ton", show: "7.300 ton" },
-        { t: "open", q: "In welke stad staat dit?", img: 2064827, a: ["rome", "roma"], show: "Rome (Colosseum)" },
-        { t: "open", q: "In welke stad staat deze kerk?", img: 14365080, a: ["barcelona"], show: "Barcelona (Sagrada Família)" },
-        { t: "open", q: "In welke stad staat deze brug?", img: 3566419, a: ["londen", "london"], show: "Londen (Tower Bridge)" },
-        { t: "open", q: "Welke stad is dit?", img: 797724, a: ["venetie", "venice", "venezia", "venetië"], show: "Venetië" },
-        { t: "open", q: "In welke stad staat dit beeld?", img: 356844, a: ["new york", "new york city", "nyc", "ny"], show: "New York (Vrijheidsbeeld)" },
-        { t: "open", q: "Welke stad is dit?", img: 995765, a: ["sydney"], show: "Sydney (Opera House)" },
-        { t: "open", q: "In welke stad staat dit bouwwerk?", img: 13650146, a: ["brussel", "brussels", "bruxelles"], show: "Brussel (Atomium)" },
-        { t: "mc", q: "In welke stad staan deze torens?", img: 4239545, o: ["Singapore", "Kuala Lumpur", "Bangkok", "Jakarta"], a: 1, show: "Kuala Lumpur (Petronas Towers)" }
+        { t: "est", q: "Hoe hoog is de Mount Everest?", a: 8849, unit: "meter", show: "8.849 meter" },
+        { t: "mc", q: "Wat is de hoofdstad van Australië?", o: ["Sydney", "Melbourne", "Canberra", "Perth"], a: 2 },
+        { t: "mc", q: "Door welke hoofdstad stroomt de Donau NIET?", o: ["Wenen", "Boedapest", "Bratislava", "Praag"], a: 3, show: "Praag (daar stroomt de Moldau)" },
+        { t: "mc", q: "Wat is het grootste land van Afrika?", o: ["Congo", "Algerije", "Soedan", "Libië"], a: 1 },
+        { t: "mc", q: "Welke zee ligt tussen Italië en de Balkan?", o: ["Egeïsche Zee", "Tyrreense Zee", "Adriatische Zee", "Ionische Zee"], a: 2 },
+        { t: "mc", q: "Aan hoeveel landen grenst Duitsland?", o: ["7", "8", "9", "10"], a: 2, show: "9" },
+        { t: "open", q: "In welk land staan deze torens?", img: 4239545, a: ["maleisie", "malaysia", "maleisië"], show: "Maleisië (Petronas Towers, Kuala Lumpur)" },
+        { t: "mc", q: "In welk land ligt dit meer?", img: 2662116, o: ["Zwitserland", "Noorwegen", "Canada", "Nieuw-Zeeland"], a: 2, show: "Canada (Moraine Lake)" },
+        { t: "mc", q: "Wat is de langste rivier van Europa?", o: ["Donau", "Rijn", "Wolga", "Dnjepr"], a: 2 }
       ]
     },
     {

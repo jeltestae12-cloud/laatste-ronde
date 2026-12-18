@@ -125,6 +125,11 @@ function playClip(q) {
   audio.src = q.audio.fresh || q.audio.url;
   audio.currentTime = 0;
   audio.volume = 1;
+  // Vertraagd of versneld afspelen (rate in questions.js); de toonhoogte schuift mee, dat maakt het lastiger.
+  const rate = q.audio.rate || 1;
+  for (const k of ["preservesPitch", "mozPreservesPitch", "webkitPreservesPitch"]) if (k in audio) audio[k] = rate === 1;
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
   audio.play().catch(() => {});
 }
 audio.addEventListener("error", () => {
