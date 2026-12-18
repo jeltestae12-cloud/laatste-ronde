@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink; rate: 0.72 speelt vertraagd af, 1.45 versneld).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, nichere muziek + topografie";
+window.QUIZ_VERSION = "18 dec, nieuwe muziekronde";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -36,20 +36,20 @@ window.QUIZ = {
       questions: [
         { t: "est", q: "Queen speelde dit nummer in 1985 op Live Aid in het Wembley-stadion. Hoeveel mensen stonden daar?", a: 72000, unit: "mensen", show: "Ongeveer 72.000 mensen (Queen – Bohemian Rhapsody)",
           audio: { id: 6781027645, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/10/de/4410de9b-4b10-c763-baf8-c4911c032248/mzaf_3700911105004619705.plus.aac.p.m4a" } },
-        { t: "open", q: "Welk nummer hoor je hier? (vertraagd)", a: ["never gonna give you up", "never gonna give u up"], show: "Never Gonna Give You Up – Rick Astley (rickroll!)",
-          audio: { id: 1624945512, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/df/d0/f4dfd0bf-357f-558c-07b3-7b59400fff62/mzaf_11202855818963280395.plus.aac.p.m4a", rate: 0.72 } },
-        { t: "open", q: "Welk Frans duo wordt in dit nummer gesampled?", a: ["daft punk"], show: "Daft Punk (Kanye West – Stronger)",
-          audio: { id: 1442846328, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9e/cc/69/9ecc6918-a8dc-354f-909f-ccc20a0a7a33/mzaf_7863921970418240507.plus.aac.p.m4a" } },
-        { t: "mc", q: "Dit nummer is gebaseerd op een nummer van wie?", o: ["Marvin Gaye", "Stevie Wonder", "Prince", "Michael Jackson"], a: 1, show: "Stevie Wonder – Pastime Paradise (Coolio – Gangsta's Paradise)",
-          audio: { id: 1604646670, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/db/4b/4f/db4b4ff6-5fb3-fb50-7dbb-ea4c45ffdab5/mzaf_6510633620048230208.plus.aac.p.m4a" } },
-        { t: "open", q: "Uit welke game komt deze muziek?", a: ["minecraft"], show: "Minecraft (C418 – Sweden)",
-          audio: { id: 1867885632, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/af/31/01/af310107-0572-ec8a-0e8b-d99035407230/mzaf_13152283240780583171.plus.aac.p.m4a" } },
-        { t: "mc", q: "Ook dit is een cover. Wie zong het origineel?", o: ["Aretha Franklin", "Gloria Jones", "Diana Ross", "Dusty Springfield"], a: 1, show: "Gloria Jones (Soft Cell – Tainted Love)",
-          audio: { id: 1440517679, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/21/ba/2421ba35-1d77-9a2b-2e6e-d83af784eec3/mzaf_12069175805349111010.plus.aac.p.m4a" } },
-        { t: "open", q: "Welk nummer hoor je hier? (versneld)", a: ["africa"], show: "Africa – Toto",
-          audio: { id: 185717604, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bb/3d/07/bb3d07a3-b3af-2c99-5c9f-eb72796268c2/mzaf_11871467005041854011.plus.aac.p.m4a", rate: 1.45 } },
-        { t: "mc", q: "Iedereen kent deze tune. Maar welke band speelt hem?", o: ["The Lumineers", "The Rembrandts", "The Proclaimers", "The Cranberries"], a: 1, show: "The Rembrandts (Friends – I'll Be There for You)",
-          audio: { id: 373221221, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/e4/9e/d1e49e0b-ff45-ed0e-fa77-5b6e9a5a7ecd/mzaf_10467587259594931193.plus.aac.p.m4a" } },
+        { t: "open", q: "Wat is de titel van dit nummer?", a: ["mr blue sky", "mister blue sky", "mr. blue sky"], show: "Mr. Blue Sky – Electric Light Orchestra",
+          audio: { id: 1054525017, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/97/1e/46/971e4694-70f7-1ce7-1296-a679baca2c7d/mzaf_8404578978997779091.plus.aac.p.m4a" } },
+        { t: "mc", q: "Valerie is een cover. Van welke band is het origineel?", o: ["The Kooks", "The Zutons", "The Coral", "Razorlight"], a: 1, show: "The Zutons (Mark Ronson & Amy Winehouse – Valerie)",
+          audio: { id: 259107548, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d3/20/da/d320dacd-80b6-4cac-debc-27fe38d0e459/mzaf_15935523575833611990.plus.aac.p.m4a" } },
+        { t: "open", q: "Welke band hoor je hier?", a: ["gorillaz", "the gorillaz"], show: "Gorillaz – Feel Good Inc.",
+          audio: { id: 850583586, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/81/59/e0/8159e01e-fa32-c607-f76c-f3fd4f95192a/mzaf_15903337756715110889.plus.aac.p.m4a" } },
+        { t: "mc", q: "Op welk album staat dit nummer?", o: ["Definitely Maybe", "(What's the Story) Morning Glory?", "Be Here Now", "Parklife"], a: 1, show: "(What's the Story) Morning Glory? (Oasis – Wonderwall)",
+          audio: { id: 1525933490, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/3c/97/863c9741-2dbd-7ca2-3c88-67e87d504343/mzaf_13259566290948941960.plus.aac.p.m4a" } },
+        { t: "mc", q: "In welk jaar kwam dit nummer uit?", o: ["2001", "2003", "2005", "2007"], a: 1, show: "2003 (The White Stripes – Seven Nation Army)",
+          audio: { id: 1533513537, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/2d/58/fe2d587f-6344-3fb3-43f7-d318a6253dcc/mzaf_16825320951570507954.plus.aac.p.m4a" } },
+        { t: "mc", q: "Welke zangeres zingt mee in dit nummer?", o: ["Lorde", "Kimbra", "Sia", "Ellie Goulding"], a: 1, show: "Kimbra (Gotye – Somebody That I Used to Know)",
+          audio: { id: 1519612333, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/80/84/fe8084b9-5fc9-c5ae-6f2e-2e98ac33d236/mzaf_8540075653173202372.plus.aac.p.m4a" } },
+        { t: "open", q: "Welke band hoor je hier?", a: ["mgmt", "m g m t"], show: "MGMT – Kids",
+          audio: { id: 264720124, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/d9/e7/f4d9e734-de12-668f-2599-e6cc3c7b1576/mzaf_6940733390828007456.plus.aac.p.m4a" } },
         { t: "mc", q: "Dit is een cover. Wie maakte het origineel?", o: ["Depeche Mode", "Nine Inch Nails", "The Cure", "Pearl Jam"], a: 1, show: "Nine Inch Nails (Johnny Cash – Hurt)",
           audio: { id: 1440811252, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/60/f9/0560f982-4780-b042-d152-3d7d458ed070/mzaf_703203013366933038.plus.aac.p.m4a" } }
       ]
@@ -66,7 +66,7 @@ window.QUIZ = {
         { t: "mc", q: "Wat is het grootste land van Afrika?", o: ["Congo", "Algerije", "Soedan", "Libië"], a: 1 },
         { t: "mc", q: "Welke zee ligt tussen Italië en de Balkan?", o: ["Egeïsche Zee", "Tyrreense Zee", "Adriatische Zee", "Ionische Zee"], a: 2 },
         { t: "mc", q: "Aan hoeveel landen grenst Duitsland?", o: ["7", "8", "9", "10"], a: 2, show: "9" },
-        { t: "open", q: "In welk land staan deze torens?", img: 4239545, a: ["maleisie", "malaysia", "maleisië"], show: "Maleisië (Petronas Towers, Kuala Lumpur)" },
+        { t: "mc", q: "Wat is de hoofdstad van Nieuw-Zeeland?", o: ["Auckland", "Wellington", "Christchurch", "Queenstown"], a: 1 },
         { t: "mc", q: "In welk land ligt dit meer?", img: 2662116, o: ["Zwitserland", "Noorwegen", "Canada", "Nieuw-Zeeland"], a: 2, show: "Canada (Moraine Lake)" },
         { t: "mc", q: "Wat is de langste rivier van Europa?", o: ["Donau", "Rijn", "Wolga", "Dnjepr"], a: 2 }
       ]
