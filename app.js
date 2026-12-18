@@ -10,6 +10,22 @@ const LOCAL = params.has("local");
 const BROKER = params.get("b") === "hivemq" ? "wss://broker.hivemq.com:8884/mqtt" : "wss://broker.emqx.io:8084/mqtt";
 const view = location.hash === "#scherm" ? "screen" : location.hash === "#quizmaster" ? "host" : "team";
 const LETTERS = ["A", "B", "C", "D"];
+
+// ---------- altijd de nieuwste vragen ----------
+// GitHub Pages laat browsers index.html 10 minuten bewaren. Is er intussen een
+// nieuwere versie online, dan halen we index.html vers op en laden we opnieuw.
+(async function checkVersion() {
+  try {
+    const txt = await (await fetch("questions.js?nocache=" + Date.now(), { cache: "no-store" })).text();
+    const live = (txt.match(/QUIZ_VERSION = "([^"]*)"/) || [])[1];
+    if (!live || live === window.QUIZ_VERSION) return;
+    const key = "lr-upd-" + live;
+    if (sessionStorage.getItem(key)) return;   // al een keer geprobeerd: geen eindeloze lus
+    sessionStorage.setItem(key, "1");
+    await fetch(location.pathname, { cache: "reload" });
+    location.reload();
+  } catch (e) { /* offline of geblokkeerd: gewoon doorgaan */ }
+})();
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
