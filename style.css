@@ -184,7 +184,8 @@ label.check input { width: 22px; min-height: 22px; height: 22px; accent-color: v
 /* schattingsvraag en shotjes kiezen */
 .shottag.est { background: var(--accent); color: #1b1a18; }
 .screen .shottag.est { animation: none; }
-.dlist.rank li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-left-color: var(--line); }
+.dlist.rank li { display: block; border-left-color: var(--line); }
+.dlist.rank .pl { display: inline-block; margin-right: 8px; }
 .dlist.rank li:first-child { border-left-color: var(--accent); }
 .dlist.rank li.turn { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
 .dlist .pl { font-family: Oswald, sans-serif; color: var(--accent); min-width: 1.4em; }

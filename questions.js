@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, schattingen met grote getallen";
+window.QUIZ_VERSION = "18 dec, shotjes uitdelen aan een ander";
 
 window.QUIZ = {
   name: "Laatste Ronde",

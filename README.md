@@ -14,7 +14,7 @@ Testen op één computer zonder internetkoppeling: voeg `?local=1` toe.
 
 Kies onder Beheer > Instellingen hoe pittig (Uit, Licht, Normaal, Pittig):
 
-- **Altijd (als het drankspel aan staat):** elke ronde begint met een **schattingsvraag**, vóór de 8 gewone vragen. Daarna kiezen de teams op hun telefoon een shotje: wie het dichtst bij zat eerst, dan de nummer 2, enzovoort. De quizmaster kan met spatie de rest willekeurig verdelen. Bij een gelijke afstand gaat het team voor dat het eerst antwoordde. Teams mogen ook "2,5 miljoen" of "72k" intypen.
+- **Altijd (als het drankspel aan staat):** elke ronde begint met een **schattingsvraag**, vóór de 8 gewone vragen. Daarna delen de teams op hun telefoon shotjes uit: wie het dichtst bij zat kiest eerst een shotje én het team dat het moet drinken, dan de nummer 2, enzovoort. Ieder team krijgt er precies één, nooit van zichzelf. De quizmaster kan met spatie de rest willekeurig verdelen. Bij een gelijke afstand gaat het team voor dat het eerst antwoordde. Teams mogen ook "2,5 miljoen" of "72k" intypen.
 - **Licht:** na elke ronde draait het team met de laagste rondescore het *Rad van de Kater*. Het rad kiest het shotje, de app kiest wie van het team drinkt. Gelijke stand = iedereen drinkt.
 - **Normaal** (standaard): plus één geheime **shotvraag** per ronde; wie die fout heeft, drinkt een shotje.
 - **Pittig:** plus één slok voor elk fout antwoord.
