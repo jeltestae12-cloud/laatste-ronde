@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink; rate: 0.72 speelt vertraagd af, 1.45 versneld).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, nieuwe muziekronde";
+window.QUIZ_VERSION = "18 dec, muziek met klassiekers";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -36,18 +36,18 @@ window.QUIZ = {
       questions: [
         { t: "est", q: "Queen speelde dit nummer in 1985 op Live Aid in het Wembley-stadion. Hoeveel mensen stonden daar?", a: 72000, unit: "mensen", show: "Ongeveer 72.000 mensen (Queen – Bohemian Rhapsody)",
           audio: { id: 6781027645, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/10/de/4410de9b-4b10-c763-baf8-c4911c032248/mzaf_3700911105004619705.plus.aac.p.m4a" } },
-        { t: "open", q: "Wat is de titel van dit nummer?", a: ["mr blue sky", "mister blue sky", "mr. blue sky"], show: "Mr. Blue Sky – Electric Light Orchestra",
-          audio: { id: 1054525017, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/97/1e/46/971e4694-70f7-1ce7-1296-a679baca2c7d/mzaf_8404578978997779091.plus.aac.p.m4a" } },
+        { t: "open", q: "Wat is de titel van dit nummer?", a: ["don't stop believin", "don't stop believin'", "dont stop believin", "don't stop believing", "dont stop believing"], show: "Don't Stop Believin' – Journey (1981)",
+          audio: { id: 1640102584, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/d5/86/24d5863d-fa9f-ec0c-2f13-d2544a099e0f/mzaf_2942712645288810316.plus.aac.p.m4a" } },
         { t: "mc", q: "Valerie is een cover. Van welke band is het origineel?", o: ["The Kooks", "The Zutons", "The Coral", "Razorlight"], a: 1, show: "The Zutons (Mark Ronson & Amy Winehouse – Valerie)",
           audio: { id: 259107548, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d3/20/da/d320dacd-80b6-4cac-debc-27fe38d0e459/mzaf_15935523575833611990.plus.aac.p.m4a" } },
-        { t: "open", q: "Welke band hoor je hier?", a: ["gorillaz", "the gorillaz"], show: "Gorillaz – Feel Good Inc.",
-          audio: { id: 850583586, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/81/59/e0/8159e01e-fa32-c607-f76c-f3fd4f95192a/mzaf_15903337756715110889.plus.aac.p.m4a" } },
+        { t: "open", q: "Welk duo hoor je hier?", a: ["eurythmics", "the eurythmics", "eurithmics"], show: "Eurythmics – Sweet Dreams (Are Made of This) (1983)",
+          audio: { id: 255966421, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/86/e3/8a/86e38af3-8863-973c-1c55-9f8187125741/mzaf_11175782400808341439.plus.aac.p.m4a" } },
         { t: "mc", q: "Op welk album staat dit nummer?", o: ["Definitely Maybe", "(What's the Story) Morning Glory?", "Be Here Now", "Parklife"], a: 1, show: "(What's the Story) Morning Glory? (Oasis – Wonderwall)",
           audio: { id: 1525933490, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/86/3c/97/863c9741-2dbd-7ca2-3c88-67e87d504343/mzaf_13259566290948941960.plus.aac.p.m4a" } },
         { t: "mc", q: "In welk jaar kwam dit nummer uit?", o: ["2001", "2003", "2005", "2007"], a: 1, show: "2003 (The White Stripes – Seven Nation Army)",
           audio: { id: 1533513537, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/2d/58/fe2d587f-6344-3fb3-43f7-d318a6253dcc/mzaf_16825320951570507954.plus.aac.p.m4a" } },
-        { t: "mc", q: "Welke zangeres zingt mee in dit nummer?", o: ["Lorde", "Kimbra", "Sia", "Ellie Goulding"], a: 1, show: "Kimbra (Gotye – Somebody That I Used to Know)",
-          audio: { id: 1519612333, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fe/80/84/fe8084b9-5fc9-c5ae-6f2e-2e98ac33d236/mzaf_8540075653173202372.plus.aac.p.m4a" } },
+        { t: "mc", q: "Uit welk land komt de band die dit nummer maakte?", o: ["Zweden", "Noorwegen", "Denemarken", "Finland"], a: 1, show: "Noorwegen (a-ha – Take On Me, 1985)",
+          audio: { id: 1035047668, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c4/ed/28/c4ed2806-14ff-8a6c-b22f-fde872f8a5d8/mzaf_7191743939498691729.plus.aac.p.m4a" } },
         { t: "open", q: "Welke band hoor je hier?", a: ["mgmt", "m g m t"], show: "MGMT – Kids",
           audio: { id: 264720124, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f4/d9/e7/f4d9e734-de12-668f-2599-e6cc3c7b1576/mzaf_6940733390828007456.plus.aac.p.m4a" } },
         { t: "mc", q: "Dit is een cover. Wie maakte het origineel?", o: ["Depeche Mode", "Nine Inch Nails", "The Cure", "Pearl Jam"], a: 1, show: "Nine Inch Nails (Johnny Cash – Hurt)",
