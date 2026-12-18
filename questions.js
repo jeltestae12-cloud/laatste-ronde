@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink; rate: 0.72 speelt vertraagd af, 1.45 versneld).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, Feestkroeg, bar-vragen aangepast";
+window.QUIZ_VERSION = "18 dec, Feestkroeg, Canberra open";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -61,7 +61,7 @@ window.QUIZ = {
       theme: { bg: "#19212e", panel: "#232c3b", ink: "#eef0f2", muted: "#98a2b1", accent: "#d8c3a0" },
       questions: [
         { t: "est", q: "Hoe hoog is de Mount Everest?", a: 8849, unit: "meter", show: "8.849 meter" },
-        { t: "mc", q: "Wat is de hoofdstad van Australië?", o: ["Sydney", "Melbourne", "Canberra", "Perth"], a: 2 },
+        { t: "open", q: "Wat is de hoofdstad van Australië?", a: ["canberra", "canbera", "camberra"], show: "Canberra" },
         { t: "mc", q: "Door welke hoofdstad stroomt de Donau NIET?", o: ["Wenen", "Boedapest", "Bratislava", "Praag"], a: 3, show: "Praag (daar stroomt de Moldau)" },
         { t: "mc", q: "Wat is het grootste land van Afrika?", o: ["Congo", "Algerije", "Soedan", "Libië"], a: 1 },
         { t: "mc", q: "Welke zee ligt tussen Italië en de Balkan?", o: ["Egeïsche Zee", "Tyrreense Zee", "Adriatische Zee", "Ionische Zee"], a: 2 },
