@@ -443,6 +443,7 @@ function hostView() {
         <p class="small">Tik bij een team op 0.0 om het alcoholvrij te laten spelen.</p>
         <div class="row"><button id="reset" class="ghost">Nieuwe quiz starten</button></div>
         <p class="small">Sneltoetsen: spatie = volgende, B = beheer, F = volledig scherm, P = +15 sec, R = fragment opnieuw, D = rad opnieuw draaien.</p>
+        <p class="small">Versie ${esc(window.QUIZ_VERSION || "?")} · ${Q.rounds.reduce((n, r) => n + r.questions.filter(q => q.t === "est").length, 0)} schattingsvragen</p>
       </aside>
     </main></div>
     ${startOverlay("Klik om de quiz te starten", "Zet daarna dit scherm op de tv. Het geluid gaat dan ook aan.")}`;
