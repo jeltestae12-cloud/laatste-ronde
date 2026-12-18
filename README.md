@@ -16,6 +16,7 @@ Zet het drankspel aan of uit onder Beheer > Instellingen (Uit, Aan, of Aan + Rad
 
 - Elke ronde begint met een **schattingsvraag**. Daarna kiest het team dat het dichtst bij zat als eerste een shotje voor een ander team, dan de nummer 2, enzovoort. Dat shotje is het **rondeshotje** van dat team: daar speelt het de rest van de ronde voor. Ieder team krijgt er precies één, nooit van zichzelf. Met spatie verdeel je de rest willekeurig. Bij een gelijke afstand gaat voor wie het eerst antwoordde.
 - De 8 vragen daarna wisselen af: **shotvraag** (fout = je rondeshotje) en **biervraag** (fout = een glaasje bier). De app wijst aan wie van het team drinkt.
+- **Quizmaster drinkt mee** (vinkje in Beheer, standaard aan): het team dat het dichtst bij zat kiest eerst het rondeshotje van de quizmaster. De quizmaster drinkt als alle teams een vraag goed of alle teams hem fout hebben: bij een shotvraag het rondeshotje, bij een biervraag bier.
 - Met **Aan + Rad van de Kater** draait de laagste rondescore na elke ronde ook nog het rad.
 - De winnaar mag aan het eind een shotje uitdelen.
 

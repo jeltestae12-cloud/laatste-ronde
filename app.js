@@ -187,19 +187,23 @@ function hsh(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePo
 const shotIdx = DR.shots.map((s, i) => i).filter(i => !DR.shots[i].give);
 const shotName = (i, free) => { const s = DR.shots[i]; return s ? (free ? s.f : s.a) : ""; };
 const whoText = i => DR.who[i] || "het hele team";
-function rulesText(dk) {
+function rulesText(dk, qm) {
   if (!dk || dk === "uit") return "";
   const r = ["Elke ronde begint met een schattingsvraag. Wie het dichtst bij zit, kiest als eerste het rondeshotje voor een ander team, dan de rest op volgorde.",
     "Daarna om en om een shotvraag (fout = je rondeshotje) en een biervraag (fout = een glaasje bier)."];
+  if (qm) r.push("De quizmaster krijgt ook een rondeshotje (gekozen door wie het dichtst bij zat) en drinkt mee als alle teams het goed of alle teams het fout hebben.");
   if (dk === "rad") r.push("De laagste score van de ronde draait ook nog het Rad van de Kater.");
   return r.join(" ");
 }
-const teamName = (S, id) => S.teams.find(t => t.id === id)?.n || "?";
+const QM = "QM"; // de quizmaster als 'team' in het drankspel
+const teamName = (S, id) => id === QM ? "Quizmaster" : S.teams.find(t => t.id === id)?.n || "?";
 const isFree = (S, id) => !!S.teams.find(t => t.id === id)?.f;
 // Tekstregels voor de straffen na een vraag (reveal) en na het rad (drink).
 function drinkLines(S) {
   if (S.phase === "reveal" && S.drinks) {
-    return S.drinks.map(x => ({ id: x.id, html: x.s === null
+    return S.drinks.map(x => ({ id: x.id, html: x.id === QM
+      ? `<b>Quizmaster</b> drinkt ${x.s === null ? `een <b>${esc(beerName(false))}</b>` : `het rondeshotje: <b>${esc(shotName(x.s, false))}</b>`} (${x.all ? "iedereen had hem goed" : "iedereen had hem fout"})`
+      : x.s === null
       ? `<b>${esc(teamName(S, x.id))}</b> drinkt een <b>${esc(beerName(isFree(S, x.id)))}</b>, en wel ${esc(whoText(x.w))}`
       : `<b>${esc(teamName(S, x.id))}</b> drinkt het rondeshotje: <b>${esc(shotName(x.s, isFree(S, x.id)))}</b>, en wel ${esc(whoText(x.w))}` }));
   }
@@ -222,7 +226,10 @@ function estLines(S, q, max = 12) {
 }
 function pickLines(S) {
   const P = S.pick; if (!P) return "";
-  return P.order.map((id, i) => {
+  const qmLine = P.qmOn ? `<li class="${P.qmTurn ? "turn" : ""}"><span class="pl">+</span><b>Quizmaster</b> ${P.qm !== undefined && P.qm !== null
+    ? `krijgt <b>${esc(shotName(P.buffet[P.qm], false))}</b> van <b>${esc(teamName(S, P.order[0]))}</b>`
+    : P.qmTurn ? `<b>${esc(teamName(S, P.order[0]))}</b> kiest nu...` : "<span class='muted'>wacht</span>"}</li>` : "";
+  return qmLine + P.order.map((id, i) => {
     const to = P.to?.[id];
     const what = P.got[id] !== undefined && to
       ? `kiest <b>${esc(shotName(P.buffet[P.got[id]], isFree(S, to)))}</b> voor <b>${esc(teamName(S, to))}</b>`
@@ -322,16 +329,21 @@ function hostView() {
   function startPick() {
     const order = estRank().map(x => x.id);
     const pool = [...shotIdx].sort(() => Math.random() - 0.5), buffet = [];
-    while (buffet.length < order.length) buffet.push(pool[buffet.length % pool.length]);
+    while (buffet.length < order.length + (qmOn() ? 1 : 0)) buffet.push(pool[buffet.length % pool.length]);
     H.pick = { k: qk(H.r, H.q), order, buffet, got: {}, to: {} };
     H.phase = "pick";
   }
-  const pickTurn = () => H.pick?.order.find(id => H.teams[id] && H.pick.got[id] === undefined);
-  const takenPos = () => new Set(Object.values(H.pick?.got || {}));
+  const qmOn = () => drankOn() && H.qm !== false;
+  const takenPos = () => new Set([...Object.values(H.pick?.got || {}), ...(H.pick?.qm !== undefined ? [H.pick.qm] : [])]);
+  // Eerst kiest het team dat het dichtst bij zat het rondeshotje van de quizmaster, daarna de teams op volgorde.
+  const qmStep = () => !!(qmOn() && H.pick && H.pick.qm === undefined && H.pick.order.some(id => H.teams[id])
+    && H.pick.buffet.some((x, i) => !takenPos().has(i)) && H.pick.buffet.length > H.pick.order.length);
+  const pickTurn = () => qmStep() ? H.pick.order.find(id => H.teams[id]) : H.pick?.order.find(id => H.teams[id] && H.pick.got[id] === undefined);
   // Aan wie mag dit team een shotje geven? Ieder team krijgt er precies één, nooit van zichzelf
   // (behalve als er maar één team is), en de laatste kiezer mag nooit alleen zichzelf overhouden.
   function allowedTargets(picker) {
     const P = H.pick; if (!P) return [];
+    if (qmStep()) return [QM];
     P.to ||= {};
     const active = P.order.filter(id => H.teams[id]);
     const targeted = new Set(Object.values(P.to));
@@ -349,6 +361,7 @@ function hostView() {
     const ok = allowedTargets(id);
     if (to === undefined) to = ok[Math.floor(Math.random() * ok.length)];
     if (!ok.includes(to)) return false;
+    if (to === QM) { H.pick.qm = pos; (H.rshot[H.r] ||= {})[QM] = H.pick.buffet[pos]; return true; }
     H.pick.got[id] = pos; H.pick.to[id] = to;
     (H.rshot[H.r] ||= {})[to] = H.pick.buffet[pos];
     return true;
@@ -365,10 +378,14 @@ function hostView() {
     if (!drankOn()) return null;
     const k = qk(H.r, H.q), a = H.ans[k] || {}, kind = kindOf(H.r, H.q), out = [];
     if (!kind) return out;
-    for (const id of Object.keys(H.teams)) {
+    const ids = Object.keys(H.teams);
+    for (const id of ids) {
       if (a[id]?.ok) continue;
       out.push({ id, s: kind === "shot" ? roundShot(id) : null, w: hsh(H.code + k + id + "w") % DR.who.length });
     }
+    // De quizmaster drinkt mee als alle teams het goed of alle teams het fout hebben.
+    if (qmOn() && ids.length && (out.length === 0 || out.length === ids.length))
+      out.push({ id: QM, s: kind === "shot" ? roundShot(QM) : null, w: 0, all: out.length === 0 });
     return out;
   }
   // Laagste score van de ronde (bij gelijke stand: allemaal).
@@ -386,11 +403,12 @@ function hostView() {
       v: 1, code: H.code, phase: H.phase, r: H.r, q: H.q, dur: H.dur, audioN: H.audioN,
       left: H.phase === "question" ? Math.max(0, H.endsAt - Date.now()) : 0,
       teams: Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, s: score(id), f: !!t.free })),
-      dk: H.drank, kind: kindOf(H.r, H.q),
-      rshot: H.phase === "lobby" ? {} : Object.fromEntries(Object.keys(H.teams).map(id => [id, roundShot(id)])),
+      dk: H.drank, kind: kindOf(H.r, H.q), qm: qmOn(),
+      rshot: H.phase === "lobby" ? {} : Object.fromEntries([...Object.keys(H.teams), ...(qmOn() ? [QM] : [])].map(id => [id, roundShot(id)])),
       est: ["reveal", "pick"].includes(H.phase) && cur()?.t === "est" ? estRank().map(x => ({ id: x.id, v: x.v, d: Number.isFinite(x.d) ? x.d : null })) : null,
       pick: H.phase === "pick" && H.pick ? { order: H.pick.order.filter(id => H.teams[id]), buffet: H.pick.buffet, got: H.pick.got, to: H.pick.to || {},
-        turn: pickTurn() || null, allowed: pickTurn() ? allowedTargets(pickTurn()) : [] } : null,
+        turn: pickTurn() || null, allowed: pickTurn() ? allowedTargets(pickTurn()) : [],
+        qmOn: qmOn() && H.pick.buffet.length > H.pick.order.length, qm: H.pick.qm ?? null, qmTurn: qmStep() } : null,
       drinks: H.phase === "reveal" ? revealDrinks() : null,
       spin: H.phase === "drink" && H.spin ? (() => {
         const L = losers();
@@ -489,6 +507,7 @@ function hostView() {
           <select id="dur">${[15, 20, 30, 45, 60].map(s => `<option value="${s}">${s} seconden</option>`).join("")}</select></label>
         <label class="small">Drankspel
           <select id="drank">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+        <label class="check"><input type="checkbox" id="qmDrinks"> Quizmaster drinkt mee</label>
         <p class="small" id="drankUitleg"></p>
         <p class="small">Tik bij een team op 0.0 om het alcoholvrij te laten spelen.</p>
         <div class="row"><button id="reset" class="ghost">Nieuwe quiz starten</button></div>
@@ -521,7 +540,8 @@ function hostView() {
     $("#linkTxt").textContent = teamLink(H.code);
     $("#dur").value = String(H.dur);
     $("#drank").value = H.drank;
-    $("#drankUitleg").textContent = rulesText(H.drank) || "Het drankspel staat uit.";
+    $("#qmDrinks").checked = H.qm !== false;
+    $("#drankUitleg").textContent = rulesText(H.drank, H.qm !== false) || "Het drankspel staat uit.";
     $("#reset").textContent = confirmReset ? "Zeker weten? Klik nog een keer" : "Nieuwe quiz starten";
     const teams = Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, s: score(id), f: !!t.free }));
     $("#teams").innerHTML = ranking(teams).map(t =>
@@ -605,6 +625,7 @@ function hostView() {
     }
   });
   $("#dur").addEventListener("change", e => { H.dur = Number(e.target.value); save(); pub(); });
+  $("#qmDrinks").addEventListener("change", e => { H.qm = e.target.checked; changed(); });
   $("#drank").addEventListener("change", e => { H.drank = LEVELS[e.target.value] ? e.target.value : "uit"; changed(); });
 
   function start() {
@@ -659,7 +680,7 @@ function makeScreen(code, isStarted) {
           <p class="eyebrow">Pubquiz</p><h1 class="mega">${esc(Q.name)}</h1>
           <div class="join"><div class="qr">${qrSvg(teamLink(code))}</div>
           <div><p>Scan de code met één telefoon per team en kies een teamnaam.</p><p class="codebig">Code <b>${esc(code)}</b></p></div></div>
-          ${S.dk && S.dk !== "uit" ? `<p class="rules"><b>Drankspel</b> ${esc(rulesText(S.dk))}</p>` : ""}
+          ${S.dk && S.dk !== "uit" ? `<p class="rules"><b>Drankspel</b> ${esc(rulesText(S.dk, S.qm))}</p>` : ""}
           <p class="small" id="teamcount"></p><div class="chips" id="chips"></div></div>
           <div class="photo" style="background-image:url('${px(Q.rounds[0].hero, 1600)}')"></div></div>`;
       } else if (S.phase === "intro") {
@@ -673,7 +694,7 @@ function makeScreen(code, isStarted) {
         const opts = q.t === "mc"
           ? `<ol class="opts">${q.o.map((o, i) => `<li class="${S.phase === "reveal" ? (i === q.a ? "right" : "fade") : ""}"><b>${LETTERS[i]}</b>${esc(o)}</li>`).join("")}</ol>` : "";
         const rs = S.dk && S.dk !== "uit" && S.kind === "shot" && S.rshot && S.teams.length && S.phase !== "reveal"
-          ? `<p class="small rshots">Rondeshotjes: ${S.teams.map(t => `${esc(t.n)} <b>${esc(shotName(S.rshot[t.id], t.f))}</b>`).join(" · ")}</p>` : "";
+          ? `<p class="small rshots">Rondeshotjes: ${S.teams.map(t => `${esc(t.n)} <b>${esc(shotName(S.rshot[t.id], t.f))}</b>`).join(" · ")}${S.qm && S.rshot[QM] !== undefined ? ` · Quizmaster <b>${esc(shotName(S.rshot[QM], false))}</b>` : ""}</p>` : "";
         const foot = rs + (S.phase === "question"
           ? `<div class="foot">${timerHtml()}<span id="gotcount"></span></div>`
           : S.phase === "closed" ? `<div class="foot"><span class="stamp">Tijd is om</span><span id="gotcount"></span></div>`
@@ -726,8 +747,9 @@ function makeScreen(code, isStarted) {
       const P = S.pick;
       $("#pickH").textContent = P.turn ? `${teamName(S, P.turn)} kiest` : "Dit zijn de rondeshotjes. Succes!";
       $("#pickList").innerHTML = pickLines(S);
-      const owner = Object.fromEntries(Object.entries(P.got).map(([id, pos]) => [pos, id]));
-      $("#buffet").innerHTML = P.buffet.map((si, i) => `<div class="shotcard ${owner[i] ? "taken" : ""}"><b>${esc(DR.shots[si]?.a || "")}</b><small>${owner[i] && P.to?.[owner[i]] ? "voor " + esc(teamName(S, P.to[owner[i]])) : "alcoholvrij: " + esc(DR.shots[si]?.f || "")}</small></div>`).join("");
+      const owner = Object.fromEntries(Object.entries(P.got).map(([id, pos]) => [pos, P.to?.[id]]));
+      if (P.qm !== null && P.qm !== undefined) owner[P.qm] = QM;
+      $("#buffet").innerHTML = P.buffet.map((si, i) => `<div class="shotcard ${owner[i] && P.turn ? "taken" : ""}"><b>${esc(DR.shots[si]?.a || "")}</b><small>${owner[i] ? "voor " + esc(teamName(S, owner[i])) : "alcoholvrij: " + esc(DR.shots[si]?.f || "")}</small></div>`).join("");
     }
     const dl = $("#drinks");
     if (dl) dl.innerHTML = drinkLines(S).map(l => `<li>${l.html}</li>`).join("");
@@ -768,7 +790,7 @@ function teamView(code) {
   const meKey = "lr-team-" + code + (params.get("slot") || "");
   let me = store.get(meKey);
   let mine = store.get(meKey + "-ans") || {};
-  let S = null, key = "", bus, sentAt = 0, pkSel = null;
+  let S = null, key = "", bus, sentAt = 0, pkSel = null, pkStep = "";
 
   app.innerHTML = `<header class="bar"><strong class="logo">${esc(Q.name)}</strong><span id="tname"></span><b id="tscore"></b><i id="net" class="net"></i></header><main id="tm" class="tm"></main>`;
 
@@ -812,7 +834,7 @@ function teamView(code) {
         const round = Q.rounds[S.r], q = qOf(S.r, S.q), ak = qk(S.r, S.q);
         if (S.phase === "lobby") {
           tm.innerHTML = `<div class="card"><p class="eyebrow">Je bent binnen</p><h1>${esc(me.name)}</h1><p>Kijk naar het grote scherm. De quiz begint zo.</p>
-            ${S.dk && S.dk !== "uit" ? `<p class="rules"><b>Drankspel</b> ${esc(rulesText(S.dk))}</p>` : ""}</div>`;
+            ${S.dk && S.dk !== "uit" ? `<p class="rules"><b>Drankspel</b> ${esc(rulesText(S.dk, S.qm))}</p>` : ""}</div>`;
         } else if (S.phase === "intro") {
           tm.innerHTML = `<div class="tphoto" style="background-image:url('${px(round.hero, 900)}')"></div>
             <div class="card"><p class="eyebrow">Ronde ${S.r + 1} van ${Q.rounds.length}</p><h1>${esc(round.title)}</h1><p>${esc(round.sub)}</p></div>`;
@@ -882,8 +904,11 @@ function teamView(code) {
       const P = S.pick, mineTurn = P.turn === me.id, place = P.order.indexOf(me.id) + 1;
       const from = Object.keys(P.to || {}).find(id => P.to[id] === me.id);
       const got = from ? `Jullie spelen deze ronde voor: ${shotName(P.buffet[P.got[from]], isFree(S, me.id))} (gekozen door ${teamName(S, from)})` : "";
-      if (!mineTurn) pkSel = null;
-      pkH.textContent = mineTurn ? (pkSel === null ? "Kies een rondeshotje voor een ander team" : `Welk team speelt deze ronde voor de ${DR.shots[P.buffet[pkSel]]?.a || "shot"}?`) : got || (P.turn ? `${teamName(S, P.turn)} kiest nu` : "Iedereen heeft er een");
+      const step = `${P.qmTurn}|${P.qm}|${Object.keys(P.got).length}`;
+      if (!mineTurn || step !== pkStep) pkSel = null;
+      pkStep = step;
+      pkH.textContent = mineTurn && P.qmTurn ? (pkSel === null ? "Kies eerst het rondeshotje voor de quizmaster" : `De ${DR.shots[P.buffet[pkSel]]?.a || "shot"} voor de quizmaster?`)
+        : mineTurn ? (pkSel === null ? "Kies een rondeshotje voor een ander team" : `Welk team speelt deze ronde voor de ${DR.shots[P.buffet[pkSel]]?.a || "shot"}?`) : got || (P.turn ? P.qmTurn ? `${teamName(S, P.turn)} kiest voor de quizmaster` : `${teamName(S, P.turn)} kiest nu` : "Iedereen heeft er een");
       $("#pkSub").textContent = (mineTurn && got ? got + ". " : "") + (place ? `Jullie zijn nummer ${place} van ${P.order.length}.` : "");
       const taken = new Set(Object.values(P.got));
       $("#pkOpts").innerHTML = !mineTurn ? ""
