@@ -142,25 +142,145 @@ function placeOf(teams, id) {
   return me ? 1 + r.filter(t => t.s > me.s).length : 0;
 }
 
+// ---------- drankspel ----------
+// Niveaus: uit, licht (Rad van de Kater na elke ronde), normaal (+ shotvraag per ronde), pittig (+ slok per fout).
+const DR = window.DRANK || { shots: [{ a: "Shotje", f: "Shotje fris" }], who: ["het hele team"] };
+const LEVELS = { uit: "Uit", licht: "Licht", normaal: "Normaal", pittig: "Pittig" };
+const SPIN_MS = 6500;
+function hsh(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const shotIdx = DR.shots.map((s, i) => i).filter(i => !DR.shots[i].give);
+const shotName = (i, free) => { const s = DR.shots[i]; return s ? (free ? s.f : s.a) : ""; };
+const whoText = i => DR.who[i] || "het hele team";
+function rulesText(dk) {
+  if (!dk || dk === "uit") return "";
+  const r = ["De laagste score van elke ronde draait het Rad van de Kater."];
+  if (dk !== "licht") r.push("Elke ronde zit er één shotvraag in: fout is een shotje.");
+  if (dk === "pittig") r.push("Elk fout antwoord kost een slok.");
+  return r.join(" ");
+}
+const teamName = (S, id) => S.teams.find(t => t.id === id)?.n || "?";
+const isFree = (S, id) => !!S.teams.find(t => t.id === id)?.f;
+// Tekstregels voor de straffen na een vraag (reveal) en na het rad (drink).
+function drinkLines(S) {
+  if (S.phase === "reveal" && S.drinks) {
+    const out = S.drinks.shot.map(x => ({ id: x.id, html: `<b>${esc(teamName(S, x.id))}</b> drinkt een <b>${esc(shotName(x.s, isFree(S, x.id)))}</b>, en wel ${esc(whoText(x.w))}` }));
+    if (S.drinks.slok.length) out.push({ ids: S.drinks.slok, html: `Eén slok voor ${S.drinks.slok.map(id => `<b>${esc(teamName(S, id))}</b>`).join(", ")}` });
+    return out;
+  }
+  if (S.phase === "drink" && S.spin) {
+    const seg = DR.shots[S.spin.seg] || {};
+    return S.spin.losers.map(x => ({ id: x.id, html: seg.give
+      ? `<b>${esc(teamName(S, x.id))}</b> mag een shotje uitdelen aan een ander team`
+      : `<b>${esc(teamName(S, x.id))}</b> drinkt een <b>${esc(shotName(S.spin.seg, isFree(S, x.id)))}</b>, en wel ${esc(whoText(x.w))}` }));
+  }
+  return [];
+}
+// Tikgeluid voor het rad (alleen op het tv-scherm).
+let actx = null;
+function tickSound() {
+  try {
+    if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "square"; o.frequency.value = 1400;
+    g.gain.setValueAtTime(0.06, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.04);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.05);
+  } catch {}
+}
+function wheelHtml() {
+  const n = DR.shots.length, seg = 360 / n;
+  const cols = ["var(--accent)", "var(--panel)", "color-mix(in srgb, var(--accent) 55%, var(--panel))", "var(--panel)"];
+  const grad = DR.shots.map((s, i) => `${cols[i % cols.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(",");
+  const labels = DR.shots.map((s, i) => `<span style="transform:rotate(${i * seg + seg / 2}deg)"><em>${esc(s.a)}</em></span>`).join("");
+  return `<div class="wheelbox"><i class="pointer"></i><div class="wheel" id="wheel" style="background:conic-gradient(${grad})">${labels}<b class="hub"></b></div></div>`;
+}
+function wheelTarget(spin) {
+  const n = DR.shots.length, seg = 360 / n;
+  const jitter = ((hsh("j" + spin.n) % 100) / 100 - 0.5) * seg * 0.6;
+  return 360 * 7 - (spin.seg * seg + seg / 2 + jitter);
+}
+// Laat het rad draaien tot de uitslag; roept done() aan als hij stilstaat.
+function spinWheel(spin, withSound, done) {
+  const w = $("#wheel");
+  if (!w) return;
+  const target = wheelTarget(spin), left = spin.left;
+  if (left < 300) { w.style.transform = `rotate(${target}deg)`; done(); return; }
+  const start = target - 360 * 7 * Math.min(1, left / SPIN_MS);
+  w.style.transform = `rotate(${start}deg)`;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    w.style.transition = `transform ${left}ms cubic-bezier(.15,.65,.12,1)`;
+    w.style.transform = `rotate(${target}deg)`;
+  }));
+  const seg = 360 / DR.shots.length;
+  let lastSeg = null;
+  const t0 = Date.now();
+  (function frame() {
+    if (!w.isConnected) return;
+    if (withSound) {
+      const m = getComputedStyle(w).transform;
+      if (m && m !== "none") {
+        const [a, b] = m.slice(7, -1).split(",").map(Number);
+        const deg = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
+        const s = Math.floor(deg / seg);
+        if (lastSeg !== null && s !== lastSeg) tickSound();
+        lastSeg = s;
+      }
+    }
+    if (Date.now() - t0 < left + 100) requestAnimationFrame(frame); else done();
+  })();
+}
+
 // =====================================================================
 // QUIZMASTER
 // =====================================================================
 function hostView() {
   document.body.className = "host screen";
   const genCode = () => Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
-  const fresh = () => ({ code: genCode(), phase: "lobby", r: 0, q: 0, endsAt: 0, dur: Q.seconds, teams: {}, ans: {}, audioN: 0 });
+  const pickShotQ = () => Q.rounds.map(r => 1 + Math.floor(Math.random() * (r.questions.length - 1)));
+  const fresh = () => ({ code: genCode(), phase: "lobby", r: 0, q: 0, endsAt: 0, dur: Q.seconds, teams: {}, ans: {}, audioN: 0,
+    drank: "normaal", shotQ: pickShotQ(), spin: null });
   let H = store.get("lr-host") || fresh();
+  if (!LEVELS[H.drank]) H.drank = "normaal";
+  if (!Array.isArray(H.shotQ) || H.shotQ.length !== Q.rounds.length) H.shotQ = pickShotQ();
   let bus, pubTimer = 0, confirmReset = false;
 
   const score = id => Object.values(H.ans).reduce((s, a) => s + (a[id]?.ok ? 1 : 0), 0);
+  const roundScore = (id, r) => Object.entries(H.ans).reduce((s, [k, a]) => s + (k.startsWith(r + "-") && a[id]?.ok ? 1 : 0), 0);
   const cur = () => qOf(H.r, H.q);
+  const drankOn = () => H.drank !== "uit";
+  const isShotQ = () => (H.drank === "normaal" || H.drank === "pittig") && H.shotQ[H.r] === H.q;
+  // Wie drinkt er na deze vraag?
+  function revealDrinks() {
+    if (!drankOn()) return null;
+    const k = qk(H.r, H.q), a = H.ans[k] || {}, shot = isShotQ(), out = { shot: [], slok: [] };
+    for (const id of Object.keys(H.teams)) {
+      if (a[id]?.ok) continue;
+      if (shot) out.shot.push({ id, s: shotIdx[hsh(H.code + k + id) % shotIdx.length], w: hsh(H.code + k + id + "w") % DR.who.length });
+      else if (H.drank === "pittig") out.slok.push(id);
+    }
+    return out;
+  }
+  // Laagste score van de ronde (bij gelijke stand: allemaal).
+  function losers() {
+    const ids = Object.keys(H.teams);
+    if (!ids.length) return { ids: [], tie: false };
+    const sc = ids.map(id => roundScore(id, H.r)), min = Math.min(...sc);
+    return { ids: ids.filter((id, i) => sc[i] === min), tie: ids.length > 1 && sc.every(x => x === min) };
+  }
+  function spinNow() { H.spin = { n: (H.spin?.n || 0) + 1, r: H.r, seg: Math.floor(Math.random() * DR.shots.length), at: Date.now() }; }
   function pub() {
     const k = qk(H.r, H.q);
     const a = H.ans[k] || {};
     const state = {
       v: 1, code: H.code, phase: H.phase, r: H.r, q: H.q, dur: H.dur, audioN: H.audioN,
       left: H.phase === "question" ? Math.max(0, H.endsAt - Date.now()) : 0,
-      teams: Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, s: score(id) })),
+      teams: Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, s: score(id), f: !!t.free })),
+      dk: H.drank, shot: H.phase !== "lobby" && isShotQ(),
+      drinks: H.phase === "reveal" ? revealDrinks() : null,
+      spin: H.phase === "drink" && H.spin ? (() => {
+        const L = losers();
+        return { n: H.spin.n, seg: H.spin.seg, left: Math.max(0, H.spin.at + SPIN_MS - Date.now()), tie: L.tie,
+          losers: L.ids.map(id => ({ id, w: hsh(H.code + "rad" + H.spin.n + id) % DR.who.length })) };
+      })() : null,
       got: Object.keys(a).filter(id => H.teams[id]),
       res: H.phase === "reveal" ? Object.fromEntries(Object.entries(a).map(([id, x]) => [id, !!x.ok])) : null
     };
@@ -178,7 +298,7 @@ function hostView() {
     if (k !== "team" || !m || typeof m.id !== "string" || m.id.length > 40) return;
     const name = String(m.name || "").trim().slice(0, 24);
     if (m.k === "join" && name) {
-      H.teams[m.id] = { name };
+      H.teams[m.id] = { name, free: H.teams[m.id] ? !!H.teams[m.id].free : !!m.free };
       return changed(true);
     }
     if (m.k === "answer") {
@@ -205,7 +325,10 @@ function hostView() {
       case "question": H.phase = "closed"; break;
       case "closed": H.phase = "reveal"; break;
       case "reveal": if (H.q < last) { H.q++; startQuestion(); } else H.phase = "scores"; break;
-      case "scores": if (H.r < Q.rounds.length - 1) { H.r++; H.q = 0; H.phase = "intro"; } else H.phase = "end"; break;
+      case "scores":
+        if (drankOn() && Object.keys(H.teams).length) { H.phase = "drink"; spinNow(); break; }
+      // fallthrough: zonder drankspel meteen door
+      case "drink": if (H.r < Q.rounds.length - 1) { H.r++; H.q = 0; H.phase = "intro"; } else H.phase = "end"; break;
       default: return;
     }
     changed();
@@ -215,7 +338,8 @@ function hostView() {
     return {
       lobby: "Start de quiz", intro: "Eerste vraag", question: "Stop de tijd", closed: "Toon het antwoord",
       reveal: H.q < last ? "Volgende vraag" : "Toon de stand",
-      scores: H.r < Q.rounds.length - 1 ? `Naar ronde ${H.r + 2}` : "Toon de winnaar", end: "Quiz is klaar"
+      scores: drankOn() && Object.keys(H.teams).length ? "Draai het Rad van de Kater" : H.r < Q.rounds.length - 1 ? `Naar ronde ${H.r + 2}` : "Toon de winnaar",
+      drink: H.r < Q.rounds.length - 1 ? `Naar ronde ${H.r + 2}` : "Toon de winnaar", end: "Quiz is klaar"
     }[H.phase];
   }
 
@@ -235,8 +359,12 @@ function hostView() {
         <h3>Instellingen</h3>
         <label class="small">Tijd per vraag
           <select id="dur">${[15, 20, 30, 45, 60].map(s => `<option value="${s}">${s} seconden</option>`).join("")}</select></label>
+        <label class="small">Drankspel
+          <select id="drank">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+        <p class="small" id="drankUitleg"></p>
+        <p class="small">Tik bij een team op 0.0 om het alcoholvrij te laten spelen.</p>
         <div class="row"><button id="reset" class="ghost">Nieuwe quiz starten</button></div>
-        <p class="small">Sneltoetsen: spatie = volgende, B = beheer, F = volledig scherm, P = +15 sec, R = fragment opnieuw.</p>
+        <p class="small">Sneltoetsen: spatie = volgende, B = beheer, F = volledig scherm, P = +15 sec, R = fragment opnieuw, D = rad opnieuw draaien.</p>
       </aside>
     </main></div>
     ${startOverlay("Klik om de quiz te starten", "Zet daarna dit scherm op de tv. Het geluid gaat dan ook aan.")}`;
@@ -250,6 +378,7 @@ function hostView() {
     else if (k === "f") fs();
     else if (k === "p" && H.phase === "question") { H.endsAt += 15000; changed(); }
     else if (k === "r" && H.phase === "question") { H.audioN++; changed(); }
+    else if (k === "d" && H.phase === "drink") { spinNow(); changed(); }
   });
   const wake = () => { $("#dock").classList.remove("hide"); clearTimeout(idle); idle = setTimeout(() => $("#dock").classList.add("hide"), 3000); };
   addEventListener("mousemove", wake); wake();
@@ -262,10 +391,12 @@ function hostView() {
     $("#dockNext").disabled = H.phase === "end";
     $("#linkTxt").textContent = teamLink(H.code);
     $("#dur").value = String(H.dur);
+    $("#drank").value = H.drank;
+    $("#drankUitleg").textContent = rulesText(H.drank) || "Het drankspel staat uit.";
     $("#reset").textContent = confirmReset ? "Zeker weten? Klik nog een keer" : "Nieuwe quiz starten";
-    const teams = Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, s: score(id) }));
+    const teams = Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, s: score(id), f: !!t.free }));
     $("#teams").innerHTML = ranking(teams).map(t =>
-      `<li><span>${esc(t.n)}</span><b>${t.s}</b><button class="x" data-del="${esc(t.id)}" title="Verwijder team">×</button></li>`).join("")
+      `<li><span>${esc(t.n)}</span><b>${t.s}</b><button class="free ${t.f ? "on" : ""}" data-free="${esc(t.id)}" title="${t.f ? "Speelt alcoholvrij" : "Drinkt alcohol"}">0.0</button><button class="x" data-del="${esc(t.id)}" title="Verwijder team">×</button></li>`).join("")
       || `<li class="muted">Nog geen teams. Zet het presentatiescherm aan zodat ze de QR-code zien.</li>`;
 
     const round = Q.rounds[H.r], q = cur(), k = qk(H.r, H.q);
@@ -288,18 +419,30 @@ function hostView() {
         <p class="answer">Antwoord: <b>${esc(answerText(q))}</b></p>
         ${H.phase === "question" ? `<div class="hostTimer">${timerHtml()}</div>` : `<p class="muted">${H.phase === "closed" ? "Tijd is om. De antwoorden zijn dicht." : "Het antwoord staat op het scherm."}</p>`}
         <p class="small">${Object.keys(a).filter(id => H.teams[id]).length} van ${teams.length} teams hebben geantwoord. Klik op Goed of Fout om het nakijken te corrigeren.</p>
-        <table class="ans"><thead><tr><th>Team</th><th>Antwoord</th><th>Nagekeken</th></tr></thead><tbody>${rows}</tbody></table>`;
+        <table class="ans"><thead><tr><th>Team</th><th>Antwoord</th><th>Nagekeken</th></tr></thead><tbody>${rows}</tbody></table>
+        ${isShotQ() ? `<p class="shottag">Dit is de shotvraag van deze ronde</p>` : ""}
+        ${H.phase === "reveal" ? hostDrinks() : ""}`;
     } else if (H.phase === "scores") {
       body = `<p class="eyebrow">Na ronde ${H.r + 1}</p><h1>De stand staat op het scherm</h1>`;
+    } else if (H.phase === "drink") {
+      body = `<p class="eyebrow">Rad van de Kater · ronde ${H.r + 1}</p><h1>Het rad draait op het scherm</h1>${hostDrinks()}`;
     } else {
       const top = ranking(teams)[0];
       body = `<p class="eyebrow">Einde</p><h1>${top ? esc(top.n) + " wint" : "Klaar"}</h1><p>Start rechts een nieuwe quiz als je nog een keer wilt spelen.</p>`;
     }
     const extra = H.phase === "question"
-      ? `<button id="plus">+15 seconden</button>${q.audio ? '<button id="replay">Speel fragment opnieuw</button>' : ""}` : "";
+      ? `<button id="plus">+15 seconden</button>${q.audio ? '<button id="replay">Speel fragment opnieuw</button>' : ""}`
+      : H.phase === "drink" ? `<button id="respin">Draai opnieuw</button>` : "";
     $("#stage").innerHTML = `${body}<div class="row main-actions"><button id="next" class="primary" ${H.phase === "end" ? "disabled" : ""}>${esc(nextLabel())}</button>${extra}</div>`;
     if (H.phase === "question") setTimer(Math.max(0, H.endsAt - Date.now()), H.dur);
     tick();
+  }
+
+  function hostDrinks() {
+    const st = { phase: H.phase, teams: Object.entries(H.teams).map(([id, t]) => ({ id, n: t.name, f: !!t.free })), drinks: H.phase === "reveal" ? revealDrinks() : null };
+    if (H.phase === "drink" && H.spin) { const L = losers(); st.spin = { seg: H.spin.seg, losers: L.ids.map(id => ({ id, w: hsh(H.code + "rad" + H.spin.n + id) % DR.who.length })) }; }
+    const lines = drinkLines(st);
+    return lines.length ? `<h3 class="dh">Drankspel</h3><ul class="dlist">${lines.map(l => `<li>${l.html}</li>`).join("")}</ul>` : "";
   }
 
   app.addEventListener("click", e => {
@@ -311,6 +454,8 @@ function hostView() {
     else if (b.id === "closePanel") togglePanel(false);
     else if (b.id === "plus") { H.endsAt += 15000; changed(); }
     else if (b.id === "replay") { H.audioN++; changed(); }
+    else if (b.id === "respin") { spinNow(); changed(); }
+    else if (b.dataset.free) { const t = H.teams[b.dataset.free]; if (t) { t.free = !t.free; changed(); } }
     else if (b.id === "openScreen") window.open(screenLink(H.code), "lr-scherm");
     else if (b.id === "copyLink") {
       navigator.clipboard?.writeText(teamLink(H.code)).then(() => { b.textContent = "Gekopieerd"; setTimeout(() => b.textContent = "Kopieer deelnemerslink", 1500); }, () => {});
@@ -324,6 +469,7 @@ function hostView() {
     }
   });
   $("#dur").addEventListener("change", e => { H.dur = Number(e.target.value); save(); pub(); });
+  $("#drank").addEventListener("change", e => { H.drank = LEVELS[e.target.value] ? e.target.value : "uit"; changed(); });
 
   function start() {
     bus = makeBus(H.code, ["team"], onMsg, ok => { statusDot(ok); if (ok) pub(); });
@@ -332,6 +478,7 @@ function hostView() {
     if (H.phase === "question" && Date.now() >= H.endsAt) { H.phase = "closed"; changed(); }
   }, 250);
   setInterval(pub, 15000);
+  save();
   start();
   render();
   pub();
@@ -342,6 +489,7 @@ function hostView() {
 // =====================================================================
 const fs = () => document.documentElement.requestFullscreen?.().catch(() => {});
 function unlockAudio() {
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
   audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   audio.play().catch(() => {});
   fs();
@@ -367,7 +515,7 @@ function makeScreen(code, isStarted) {
     }
     applyTheme(S.phase === "lobby" || S.phase === "end" ? 0 : S.r);
     const round = Q.rounds[S.r], q = qOf(S.r, S.q);
-    const k = `${S.phase}|${S.r}|${S.q}`;
+    const k = `${S.phase}|${S.r}|${S.q}|${S.spin?.n || ""}|${S.phase === "lobby" ? S.dk : ""}`;
     if (k !== key) {
       key = k;
       if (S.phase === "lobby") {
@@ -375,6 +523,7 @@ function makeScreen(code, isStarted) {
           <p class="eyebrow">Pubquiz</p><h1 class="mega">${esc(Q.name)}</h1>
           <div class="join"><div class="qr">${qrSvg(teamLink(code))}</div>
           <div><p>Scan de code met één telefoon per team en kies een teamnaam.</p><p class="codebig">Code <b>${esc(code)}</b></p></div></div>
+          ${S.dk && S.dk !== "uit" ? `<p class="rules"><b>Drankspel</b> ${esc(rulesText(S.dk))}</p>` : ""}
           <p class="small" id="teamcount"></p><div class="chips" id="chips"></div></div>
           <div class="photo" style="background-image:url('${px(Q.rounds[0].hero, 1600)}')"></div></div>`;
       } else if (S.phase === "intro") {
@@ -389,13 +538,28 @@ function makeScreen(code, isStarted) {
         const foot = S.phase === "question"
           ? `<div class="foot">${timerHtml()}<span id="gotcount"></span></div>`
           : S.phase === "closed" ? `<div class="foot"><span class="stamp">Tijd is om</span><span id="gotcount"></span></div>`
-          : `<div class="reveal"><p class="eyebrow">Het goede antwoord</p><p class="big">${esc(answerText(q))}</p><p class="small" id="winners"></p></div>`;
+          : `<div class="reveal"><p class="eyebrow">Het goede antwoord</p><p class="big">${esc(answerText(q))}</p><p class="small" id="winners"></p><ul class="dlist" id="drinks"></ul></div>`;
         scr.innerHTML = `<div class="split q"><div class="pane">
+          ${S.shot ? `<p class="shottag">Shotvraag · fout is een shotje</p>` : ""}
           <p class="eyebrow">${esc(round.title)} · vraag ${S.q + 1} van ${round.questions.length}</p>
           <h1>${esc(q.q)}</h1>${opts}${foot}</div>${media}</div>`;
       } else if (S.phase === "scores" || S.phase === "end") {
         scr.innerHTML = `<div class="board"><p class="eyebrow">${S.phase === "end" ? "Eindstand" : `Stand na ronde ${S.r + 1}`}</p>
-          <h1 id="lead"></h1><ol class="bars" id="bars"></ol></div>`;
+          <h1 id="lead"></h1><ol class="bars" id="bars"></ol>${S.phase === "end" && S.dk && S.dk !== "uit" ? `<p class="rules" id="handout"></p>` : ""}</div>`;
+      } else if (S.phase === "drink" && S.spin) {
+        const names = S.spin.losers.map(x => teamName(S, x.id));
+        const title = S.spin.tie ? "Gelijke stand deze ronde: iedereen drinkt" : `Laagste score deze ronde: ${names.join(" en ")}`;
+        scr.innerHTML = `<div class="split wheelscr"><div class="pane">
+          <p class="eyebrow">Rad van de Kater · na ronde ${S.r + 1}</p><h1>${esc(title)}</h1>
+          <p class="muted" id="wwait">Het rad bepaalt het shotje...</p><ul class="dlist big" id="wres" hidden></ul></div>
+          <div class="wheelside">${wheelHtml()}</div></div>`;
+        const spin = S.spin, snap = S;
+        spinWheel(spin, isStarted(), () => {
+          const res = $("#wres"); if (!res) return;
+          res.innerHTML = drinkLines(snap).map(l => `<li>${l.html}</li>`).join("");
+          res.hidden = false; $("#wwait").textContent = DR.shots[spin.seg]?.give ? "Uitdelen!" : `Het rad zegt: ${DR.shots[spin.seg]?.a || ""}`;
+          $("#wwait").className = "stamp";
+        });
       }
       // geluid
       if (S.phase === "question" && q?.audio && isStarted()) { lastAudio = S.audioN; playClip(q); }
@@ -412,6 +576,10 @@ function makeScreen(code, isStarted) {
       const goed = S.teams.filter(t => S.res[t.id]).map(t => t.n);
       win.textContent = goed.length ? `Goed: ${goed.join(", ")}` : "Niemand had hem goed";
     }
+    const dl = $("#drinks");
+    if (dl) dl.innerHTML = drinkLines(S).map(l => `<li>${l.html}</li>`).join("");
+    const ho = $("#handout");
+    if (ho) { const top = ranking(S.teams)[0]; ho.innerHTML = top ? `<b>${esc(top.n)}</b> mag als winnaar een shotje uitdelen aan een team naar keuze. Proost!` : ""; }
     const bars = $("#bars");
     if (bars) {
       const r = ranking(S.teams), max = Math.max(1, ...r.map(t => t.s));
@@ -452,7 +620,7 @@ function teamView(code) {
   app.innerHTML = `<header class="bar"><strong class="logo">${esc(Q.name)}</strong><span id="tname"></span><b id="tscore"></b><i id="net" class="net"></i></header><main id="tm" class="tm"></main>`;
 
   function joined() { return me && S?.teams.some(t => t.id === me.id); }
-  function sendJoin() { if (me) bus.send("team", { k: "join", id: me.id, name: me.name }); }
+  function sendJoin() { if (me) bus.send("team", { k: "join", id: me.id, name: me.name, free: !!me.free }); }
   function sendAnswer() {
     const k = qk(S.r, S.q);
     if (me && mine[k] !== undefined) { bus.send("team", { k: "answer", id: me.id, name: me.name, qk: k, v: mine[k] }); sentAt = Date.now(); }
@@ -465,21 +633,22 @@ function teamView(code) {
     const myTeam = S?.teams.find(t => t.id === me?.id);
     $("#tscore").textContent = myTeam ? `${myTeam.s} pt` : "";
     let k;
-    if (!me) k = "name";
+    if (!me) k = "name|" + (S?.dk && S.dk !== "uit" ? 1 : 0);
     else if (!S) k = "wait";
     else if (!joined()) k = "joining";
-    else k = `${S.phase}|${S.r}|${S.q}`;
+    else k = `${S.phase}|${S.r}|${S.q}|${S.spin?.n || ""}`;
     if (k !== key) {
       key = k;
-      if (k === "name") {
+      if (k.startsWith("name")) {
         tm.innerHTML = `<div class="card"><p class="eyebrow">Doe mee</p><h1>Kies een teamnaam</h1>
           <form id="nameF"><input id="teamName" maxlength="24" autocomplete="off" placeholder="Bijvoorbeeld De Bierviltjes" required>
+          ${k.endsWith("1") ? `<label class="check"><input type="checkbox" id="free"> Wij spelen het drankspel alcoholvrij</label>` : ""}
           <button class="primary">Doe mee</button></form></div>`;
         $("#nameF").addEventListener("submit", e => {
           e.preventDefault();
           const name = $("#teamName").value.trim();
           if (!name) return;
-          me = { id: "t" + Math.random().toString(36).slice(2, 10), name };
+          me = { id: "t" + Math.random().toString(36).slice(2, 10), name, free: !!$("#free")?.checked };
           store.set(meKey, me);
           navigator.wakeLock?.request("screen").catch(() => {});
           sendJoin(); draw();
@@ -489,7 +658,8 @@ function teamView(code) {
       } else {
         const round = Q.rounds[S.r], q = qOf(S.r, S.q), ak = qk(S.r, S.q);
         if (S.phase === "lobby") {
-          tm.innerHTML = `<div class="card"><p class="eyebrow">Je bent binnen</p><h1>${esc(me.name)}</h1><p>Kijk naar het grote scherm. De quiz begint zo.</p></div>`;
+          tm.innerHTML = `<div class="card"><p class="eyebrow">Je bent binnen</p><h1>${esc(me.name)}</h1><p>Kijk naar het grote scherm. De quiz begint zo.</p>
+            ${S.dk && S.dk !== "uit" ? `<p class="rules"><b>Drankspel</b> ${esc(rulesText(S.dk))}</p>` : ""}</div>`;
         } else if (S.phase === "intro") {
           tm.innerHTML = `<div class="tphoto" style="background-image:url('${px(round.hero, 900)}')"></div>
             <div class="card"><p class="eyebrow">Ronde ${S.r + 1} van ${Q.rounds.length}</p><h1>${esc(round.title)}</h1><p>${esc(round.sub)}</p></div>`;
@@ -498,7 +668,7 @@ function teamView(code) {
           const input = q.t === "mc"
             ? `<div class="tops">${q.o.map((o, i) => `<button class="opt" data-v="${i}"><b>${LETTERS[i]}</b>${esc(o)}</button>`).join("")}</div>`
             : `<form id="openF"><input id="openA" maxlength="80" autocomplete="off" placeholder="Jullie antwoord"><button class="primary">Verstuur</button></form>`;
-          tm.innerHTML = `${img}<div class="card"><p class="eyebrow">${esc(round.title)} · vraag ${S.q + 1} van ${round.questions.length}</p>
+          tm.innerHTML = `${img}<div class="card">${S.shot ? `<p class="shottag">Shotvraag · fout is een shotje</p>` : ""}<p class="eyebrow">${esc(round.title)} · vraag ${S.q + 1} van ${round.questions.length}</p>
             <h1>${esc(q.q)}</h1>${q.audio ? '<p class="muted">Luister naar het fragment op het grote scherm.</p>' : ""}
             ${input}<p class="status" id="st"></p>${timerHtml()}</div>`;
           if (q.t === "open") {
@@ -516,7 +686,18 @@ function teamView(code) {
             <p>Jullie antwoord: <b>${v === undefined ? "geen" : esc(shownAnswer(q, v))}</b></p><div id="verdict"></div></div>`;
         } else if (S.phase === "scores" || S.phase === "end") {
           tm.innerHTML = `<div class="card"><p class="eyebrow">${S.phase === "end" ? "Eindstand" : `Stand na ronde ${S.r + 1}`}</p>
-            <h1 id="place"></h1><p id="pts"></p><p class="muted">Kijk op het grote scherm voor de hele stand.</p></div>`;
+            <h1 id="place"></h1><p id="pts"></p><p class="muted">Kijk op het grote scherm voor de hele stand.</p><p class="rules" id="thand"></p></div>`;
+        } else if (S.phase === "drink" && S.spin) {
+          const hit = S.spin.losers.some(x => x.id === me.id);
+          tm.innerHTML = `<div class="card"><p class="eyebrow">Rad van de Kater</p><h1>${hit ? "Jullie zijn aan de beurt" : "Jullie zijn veilig"}</h1>
+            <p class="muted" id="twait">Kijk naar het rad op de tv...</p><ul class="dlist" id="tres" hidden></ul></div>`;
+          const snap = S;
+          setTimeout(() => {
+            const res = $("#tres"); if (!res) return;
+            const lines = drinkLines(snap);
+            res.innerHTML = lines.map(l => `<li class="${l.id === me.id ? "me" : ""}">${l.html}</li>`).join("");
+            res.hidden = false; $("#twait").textContent = hit ? "Proost!" : "Proost op de verliezers!";
+          }, S.spin.left + 200);
         }
       }
     }
@@ -529,8 +710,14 @@ function teamView(code) {
     const st = $("#st");
     if (st) st.textContent = v === undefined ? "Nog geen antwoord gegeven" : S.got.includes(me.id) ? `Ontvangen: ${shownAnswer(q, v)}. Je mag nog wijzigen.` : "Versturen...";
     const ver = $("#verdict");
-    if (ver) ver.innerHTML = S.phase === "closed" ? `<p class="muted">Tijd is om. Het antwoord komt zo op het scherm.</p>`
-      : `<p class="verdict ${S.res?.[me.id] ? "ok" : "no"}">${S.res?.[me.id] ? "Goed!" : "Helaas, fout"}</p><p>Antwoord: <b>${esc(answerText(q))}</b></p>`;
+    if (ver) {
+      const mineD = drinkLines(S).filter(l => l.id === me.id || l.ids?.includes(me.id));
+      ver.innerHTML = S.phase === "closed" ? `<p class="muted">Tijd is om. Het antwoord komt zo op het scherm.</p>`
+        : `<p class="verdict ${S.res?.[me.id] ? "ok" : "no"}">${S.res?.[me.id] ? "Goed!" : "Helaas, fout"}</p><p>Antwoord: <b>${esc(answerText(q))}</b></p>
+          ${mineD.length ? `<ul class="dlist">${mineD.map(l => `<li class="me">${l.ids ? "Neem een slok" : l.html}</li>`).join("")}</ul>` : ""}`;
+    }
+    const th = $("#thand");
+    if (th) th.textContent = S.phase === "end" && S.dk && S.dk !== "uit" && placeOf(S.teams, me.id) === 1 ? "Als winnaar mogen jullie een shotje uitdelen aan een team naar keuze." : "";
     const pl = $("#place");
     if (pl) {
       const p = placeOf(S.teams, me.id), t = S.teams.find(x => x.id === me.id);
