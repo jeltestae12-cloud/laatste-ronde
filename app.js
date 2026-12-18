@@ -16,6 +16,13 @@ const store = {
 };
 const qOf = (r, q) => Q.rounds[r]?.questions[q];
 const qk = (r, q) => `${r}-${q}`;
+// "Schattingsvraag" of "vraag 3 van 8" (de schattingsvraag telt niet mee in de nummering).
+function qLabel(r, i) {
+  const qs = Q.rounds[r]?.questions || [];
+  if (qs[i]?.t === "est") return "Schattingsvraag";
+  const n = qs.slice(0, i).filter(q => q.t !== "est").length + 1;
+  return `vraag ${n} van ${qs.filter(q => q.t !== "est").length}`;
+}
 const base = location.origin + location.pathname;
 const teamLink = c => `${base}?c=${c}${LOCAL ? "&local=1" : ""}`;
 const screenLink = c => `${base}?c=${c}${LOCAL ? "&local=1" : ""}#scherm`;
@@ -413,7 +420,7 @@ function hostView() {
   function nextLabel() {
     const last = Q.rounds[H.r].questions.length - 1;
     return {
-      lobby: "Start de quiz", intro: "Eerste vraag", question: "Stop de tijd", closed: "Toon het antwoord",
+      lobby: "Start de quiz", intro: Q.rounds[H.r].questions[0]?.t === "est" ? "Start met de schattingsvraag" : "Eerste vraag", question: "Stop de tijd", closed: "Toon het antwoord",
       reveal: cur()?.t === "est" && drankOn() && Object.keys(H.teams).length ? "Shotjes kiezen" : H.q < last ? "Volgende vraag" : "Toon de stand",
       pick: pickTurn() ? "Verdeel de rest willekeurig" : H.q < last ? "Volgende vraag" : "Toon de stand",
       scores: drankOn() && Object.keys(H.teams).length ? "Draai het Rad van de Kater" : H.r < Q.rounds.length - 1 ? `Naar ronde ${H.r + 2}` : "Toon de winnaar",
@@ -492,7 +499,7 @@ function hostView() {
         return `<tr><td>${esc(t.n)}</td><td>${x ? esc(shownAnswer(q, x.v)) : '<span class="muted">geen antwoord</span>'}</td>
           <td>${x ? `<button class="mark ${x.ok ? "ok" : "no"}" data-flip="${esc(t.id)}">${x.ok ? "Goed" : "Fout"}</button>` : ""}</td></tr>`;
       }).join("");
-      body = `<p class="eyebrow">Ronde ${H.r + 1} · ${esc(round.title)} · vraag ${H.q + 1} van ${round.questions.length}</p>
+      body = `<p class="eyebrow">Ronde ${H.r + 1} · ${esc(round.title)} · ${esc(qLabel(H.r, H.q))}</p>
         <h1>${esc(q.q)}</h1>
         ${q.t === "mc" ? `<ol class="opts small-opts">${q.o.map((o, i) => `<li class="${i === q.a ? "right" : ""}"><b>${LETTERS[i]}</b>${esc(o)}</li>`).join("")}</ol>` : ""}
         <p class="answer">Antwoord: <b>${esc(answerText(q))}</b></p>
@@ -614,7 +621,8 @@ function makeScreen(code, isStarted) {
           <div class="photo" style="background-image:url('${px(Q.rounds[0].hero, 1600)}')"></div></div>`;
       } else if (S.phase === "intro") {
         scr.innerHTML = `<div class="hero" style="background-image:url('${px(round.hero, 1920)}')"><div class="herotext">
-          <p class="eyebrow">Ronde ${S.r + 1} van ${Q.rounds.length}</p><h1 class="mega">${esc(round.title)}</h1><p class="sub">${esc(round.sub)}</p></div></div>`;
+          <p class="eyebrow">Ronde ${S.r + 1} van ${Q.rounds.length}</p><h1 class="mega">${esc(round.title)}</h1><p class="sub">${esc(round.sub)}</p>
+          ${round.questions[0]?.t === "est" ? `<p class="sub">We beginnen met een schattingsvraag${S.dk && S.dk !== "uit" ? ": wie het dichtst bij zit, kiest als eerste een shotje" : ""}.</p>` : ""}</div></div>`;
       } else if (["question", "closed", "reveal"].includes(S.phase)) {
         const media = q.img
           ? `<div class="photo" style="background-image:url('${px(q.img, 1600)}')"></div>`
@@ -627,7 +635,7 @@ function makeScreen(code, isStarted) {
           : `<div class="reveal"><p class="eyebrow">Het goede antwoord</p><p class="big">${esc(answerText(q))}</p><p class="small" id="winners"></p><ul class="dlist" id="drinks"></ul>${q.t === "est" ? `<ol class="dlist rank" id="estlist"></ol>` : ""}</div>`;
         scr.innerHTML = `<div class="split q"><div class="pane">
           ${qTag(S, q)}
-          <p class="eyebrow">${esc(round.title)} · vraag ${S.q + 1} van ${round.questions.length}</p>
+          <p class="eyebrow">${esc(round.title)} · ${esc(qLabel(S.r, S.q))}</p>
           <h1>${esc(q.q)}</h1>${opts}${foot}</div>${media}</div>`;
       } else if (S.phase === "scores" || S.phase === "end") {
         scr.innerHTML = `<div class="board"><p class="eyebrow">${S.phase === "end" ? "Eindstand" : `Stand na ronde ${S.r + 1}`}</p>
@@ -770,7 +778,7 @@ function teamView(code) {
             : q.t === "est"
             ? `<form id="openF"><input id="openA" maxlength="20" autocomplete="off" inputmode="decimal" placeholder="Jullie schatting${q.unit ? " in " + esc(q.unit) : ""}"><button class="primary">Verstuur</button></form>`
             : `<form id="openF"><input id="openA" maxlength="80" autocomplete="off" placeholder="Jullie antwoord"><button class="primary">Verstuur</button></form>`;
-          tm.innerHTML = `${img}<div class="card">${qTag(S, q)}<p class="eyebrow">${esc(round.title)} · vraag ${S.q + 1} van ${round.questions.length}</p>
+          tm.innerHTML = `${img}<div class="card">${qTag(S, q)}<p class="eyebrow">${esc(round.title)} · ${esc(qLabel(S.r, S.q))}</p>
             <h1>${esc(q.q)}</h1>${q.audio ? '<p class="muted">Luister naar het fragment op het grote scherm.</p>' : ""}
             ${input}<p class="status" id="st"></p>${timerHtml()}</div>`;
           if (q.t === "open" || q.t === "est") {
@@ -785,7 +793,7 @@ function teamView(code) {
           }
         } else if (S.phase === "closed" || S.phase === "reveal") {
           const v = mine[ak];
-          tm.innerHTML = `<div class="card"><p class="eyebrow">${esc(round.title)} · vraag ${S.q + 1}</p><h1>${esc(q.q)}</h1>
+          tm.innerHTML = `<div class="card"><p class="eyebrow">${esc(round.title)} · ${esc(qLabel(S.r, S.q))}</p><h1>${esc(q.q)}</h1>
             <p>Jullie antwoord: <b>${v === undefined ? "geen" : esc(shownAnswer(q, v))}</b></p><div id="verdict"></div></div>`;
         } else if (S.phase === "scores" || S.phase === "end") {
           tm.innerHTML = `<div class="card"><p class="eyebrow">${S.phase === "end" ? "Eindstand" : `Stand na ronde ${S.r + 1}`}</p>
