@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, schattingsvraag vooraan";
+window.QUIZ_VERSION = "18 dec, muziek lastiger, steden makkelijker";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -36,21 +36,21 @@ window.QUIZ = {
       questions: [
         { t: "est", q: "In welk jaar kwam dit nummer uit?", a: 1975, unit: "", show: "1975 (Queen – Bohemian Rhapsody)",
           audio: { id: 6781027645, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/10/de/4410de9b-4b10-c763-baf8-c4911c032248/mzaf_3700911105004619705.plus.aac.p.m4a" } },
-        { t: "mc", q: "Door welke serie werd dit nummer in 2022 opnieuw een wereldhit?", o: ["Wednesday", "Stranger Things", "Euphoria", "The Last of Us"], a: 1, show: "Stranger Things (Kate Bush – Running Up That Hill)",
+        { t: "open", q: "Wie zingt dit?", a: ["kate bush", "bush"], show: "Kate Bush – Running Up That Hill",
           audio: { id: 1675375090, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/b4/87/9db487bc-9aa6-390d-911d-7e234bc227f0/mzaf_571823162673168934.plus.aac.p.m4a" } },
-        { t: "open", q: "Welke band hoor je hier?", a: ["the killers", "killers"], show: "The Killers – Mr. Brightside",
+        { t: "mc", q: "Op welk album van deze band staat dit nummer?", o: ["Hot Fuss", "Sam's Town", "Day & Age", "Battle Born"], a: 0, show: "Hot Fuss (The Killers – Mr. Brightside)",
           audio: { id: 1526194192, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/17/4e/5b174e80-1047-7214-1077-d822ba1f9520/mzaf_5975692497663881329.plus.aac.p.m4a" } },
-        { t: "mc", q: "Uit welk land kwam deze dj?", o: ["Noorwegen", "Nederland", "Zweden", "Denemarken"], a: 2, show: "Zweden (Avicii – Wake Me Up)",
+        { t: "mc", q: "Wie zingt er in dit nummer?", o: ["John Legend", "Aloe Blacc", "Pharrell Williams", "Sam Smith"], a: 1, show: "Aloe Blacc (Avicii – Wake Me Up)",
           audio: { id: 1440872929, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/68/1e/60/681e601f-e1f2-4ebb-37de-adf00bdf57b6/mzaf_8266263075137964740.plus.aac.p.m4a" } },
-        { t: "open", q: "Welke band hoor je hier?", a: ["arctic monkeys", "the arctic monkeys"], show: "Arctic Monkeys – Do I Wanna Know?",
+        { t: "mc", q: "Uit welke Engelse stad komt deze band?", o: ["Manchester", "Liverpool", "Sheffield", "Leeds"], a: 2, show: "Sheffield (Arctic Monkeys – Do I Wanna Know?)",
           audio: { id: 663097965, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/71/cb/ba/71cbbaa1-016b-0e73-dfc2-9f4ede9ddfc0/mzaf_16266777024198047150.plus.aac.p.m4a" } },
-        { t: "mc", q: "In welk jaar zou Joost hiermee naar het Songfestival gaan?", o: ["2022", "2023", "2024", "2025"], a: 2, show: "2024 (Joost – Europapa)",
+        { t: "mc", q: "Wat gebeurde er met dit nummer op het Songfestival?", o: ["Het won", "Het werd laatste", "Het werd gediskwalificeerd", "Het werd tweede"], a: 2, show: "Joost werd vóór de finale gediskwalificeerd (Europapa, 2024)",
           audio: { id: 1732041802, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4a/76/8f/4a768fb6-1ccc-539c-cb75-1d0e84345e0a/mzaf_10046446371916706924.plus.aac.p.m4a" } },
-        { t: "open", q: "Wat is de titel van dit nummer?", a: ["hey ya", "hey ya!", "heya"], show: "Hey Ya! – OutKast",
+        { t: "mc", q: "Uit welke stad komt dit hiphopduo?", o: ["Houston", "Atlanta", "Memphis", "New Orleans"], a: 1, show: "Atlanta (OutKast – Hey Ya!)",
           audio: { id: 1774799818, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/90/59/7b9059ba-a8f2-2540-5bbb-d63a178bd8ce/mzaf_1797078659976130902.plus.aac.p.m4a" } },
-        { t: "mc", q: "Welke band hoor je hier?", o: ["Eagles", "Fleetwood Mac", "ABBA", "The Beach Boys"], a: 1, show: "Fleetwood Mac – Dreams",
+        { t: "mc", q: "In welk jaar kwam dit nummer uit?", o: ["1975", "1977", "1979", "1981"], a: 1, show: "1977 (Fleetwood Mac – Dreams)",
           audio: { id: 594061856, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/37/e7/d437e72a-c41b-332c-f196-bee295a9d673/mzaf_11574904347171701919.plus.aac.p.m4a" } },
-        { t: "open", q: "Wie zingt dit?", a: ["billie eilish", "billie"], show: "Billie Eilish – bad guy",
+        { t: "mc", q: "Wie produceerde dit nummer?", o: ["Max Martin", "Jack Antonoff", "Finneas", "Mark Ronson"], a: 2, show: "Finneas, haar broer (Billie Eilish – bad guy)",
           audio: { id: 1450695739, url: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/87/1f/c3871f7e-3260-d615-1c66-5fdca2c3a48f/mzaf_10721331211699880949.plus.aac.p.m4a" } }
       ]
     },
@@ -61,14 +61,14 @@ window.QUIZ = {
       theme: { bg: "#19212e", panel: "#232c3b", ink: "#eef0f2", muted: "#98a2b1", accent: "#d8c3a0" },
       questions: [
         { t: "est", q: "Hoe hoog is de Eiffeltoren?", img: 1461974, a: 330, unit: "meter", show: "330 meter (met antennes)" },
-        { t: "mc", q: "In welk land ligt deze rotsstad?", img: 6664480, o: ["Egypte", "Jordanië", "Marokko", "Turkije"], a: 1, show: "Jordanië (Petra)" },
-        { t: "mc", q: "In welk land staat deze tempel?", img: 5279020, o: ["Thailand", "Vietnam", "Cambodja", "Indonesië"], a: 2, show: "Cambodja (Angkor Wat)" },
-        { t: "mc", q: "In welke hoofdstad staat deze kerk?", img: 6675921, o: ["Oslo", "Reykjavik", "Helsinki", "Kopenhagen"], a: 1, show: "Reykjavik (Hallgrímskirkja)" },
-        { t: "mc", q: "In welk land ligt dit dorp?", img: 14974640, o: ["Zwitserland", "Oostenrijk", "Italië", "Noorwegen"], a: 1, show: "Oostenrijk (Hallstatt)" },
-        { t: "open", q: "In welke stad staan deze torens?", img: 4239545, a: ["kuala lumpur", "kl"], show: "Kuala Lumpur (Petronas Towers)" },
-        { t: "mc", q: "In welk land ligt deze blauwe stad?", img: 210478, o: ["Griekenland", "Marokko", "Tunesië", "Spanje"], a: 1, show: "Marokko (Chefchaouen)" },
-        { t: "mc", q: "In welke stad staat deze moskee?", img: 13299493, o: ["Dubai", "Abu Dhabi", "Doha", "Istanbul"], a: 1, show: "Abu Dhabi (Sjeik Zayed-moskee)" },
-        { t: "mc", q: "In welk land ligt dit meer?", img: 29626814, o: ["Oostenrijk", "Zwitserland", "Slovenië", "Kroatië"], a: 2, show: "Slovenië (meer van Bled)" }
+        { t: "open", q: "In welke stad staat dit?", img: 2064827, a: ["rome", "roma"], show: "Rome (Colosseum)" },
+        { t: "open", q: "In welke stad staat deze kerk?", img: 14365080, a: ["barcelona"], show: "Barcelona (Sagrada Família)" },
+        { t: "open", q: "In welke stad staat deze brug?", img: 3566419, a: ["londen", "london"], show: "Londen (Tower Bridge)" },
+        { t: "open", q: "Welke stad is dit?", img: 797724, a: ["venetie", "venice", "venezia", "venetië"], show: "Venetië" },
+        { t: "open", q: "In welke stad staat dit beeld?", img: 356844, a: ["new york", "new york city", "nyc", "ny"], show: "New York (Vrijheidsbeeld)" },
+        { t: "open", q: "Welke stad is dit?", img: 995765, a: ["sydney"], show: "Sydney (Opera House)" },
+        { t: "open", q: "In welke stad staat dit bouwwerk?", img: 13650146, a: ["brussel", "brussels", "bruxelles"], show: "Brussel (Atomium)" },
+        { t: "mc", q: "In welke stad staan deze torens?", img: 4239545, o: ["Singapore", "Kuala Lumpur", "Bangkok", "Jakarta"], a: 1, show: "Kuala Lumpur (Petronas Towers)" }
       ]
     },
     {
