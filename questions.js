@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, shotjes uitdelen aan een ander";
+window.QUIZ_VERSION = "18 dec, rondeshotje + shot- en biervragen";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -115,6 +115,7 @@ window.QUIZ = {
 // Drankspel. Elk shotje heeft een alcoholvrije tegenhanger voor teams die geen alcohol drinken.
 // give: true = het team mag het shotje aan een ander team geven.
 window.DRANK = {
+  beer: { a: "glaasje bier", f: "glaasje 0.0-bier" },
   shots: [
     { a: "Tequila", f: "Citroensap" },
     { a: "Jägermeister", f: "Koude espresso" },

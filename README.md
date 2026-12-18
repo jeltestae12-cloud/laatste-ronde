@@ -12,13 +12,12 @@ Testen op één computer zonder internetkoppeling: voeg `?local=1` toe.
 
 ## Drankspel
 
-Kies onder Beheer > Instellingen hoe pittig (Uit, Licht, Normaal, Pittig):
+Zet het drankspel aan of uit onder Beheer > Instellingen (Uit, Aan, of Aan + Rad van de Kater).
 
-- **Altijd (als het drankspel aan staat):** elke ronde begint met een **schattingsvraag**, vóór de 8 gewone vragen. Daarna delen de teams op hun telefoon shotjes uit: wie het dichtst bij zat kiest eerst een shotje én het team dat het moet drinken, dan de nummer 2, enzovoort. Ieder team krijgt er precies één, nooit van zichzelf. De quizmaster kan met spatie de rest willekeurig verdelen. Bij een gelijke afstand gaat het team voor dat het eerst antwoordde. Teams mogen ook "2,5 miljoen" of "72k" intypen.
-- **Licht:** na elke ronde draait het team met de laagste rondescore het *Rad van de Kater*. Het rad kiest het shotje, de app kiest wie van het team drinkt. Gelijke stand = iedereen drinkt.
-- **Normaal** (standaard): plus één geheime **shotvraag** per ronde; wie die fout heeft, drinkt een shotje.
-- **Pittig:** plus één slok voor elk fout antwoord.
+- Elke ronde begint met een **schattingsvraag**. Daarna kiest het team dat het dichtst bij zat als eerste een shotje voor een ander team, dan de nummer 2, enzovoort. Dat shotje is het **rondeshotje** van dat team: daar speelt het de rest van de ronde voor. Ieder team krijgt er precies één, nooit van zichzelf. Met spatie verdeel je de rest willekeurig. Bij een gelijke afstand gaat voor wie het eerst antwoordde.
+- De 8 vragen daarna wisselen af: **shotvraag** (fout = je rondeshotje) en **biervraag** (fout = een glaasje bier). De app wijst aan wie van het team drinkt.
+- Met **Aan + Rad van de Kater** draait de laagste rondescore na elke ronde ook nog het rad.
 - De winnaar mag aan het eind een shotje uitdelen.
 
-Teams kunnen bij het aanmelden "alcoholvrij" aanvinken; de quizmaster kan dit per team aan- of uitzetten met de knop 0.0 in Beheer. Zij krijgen een alcoholvrije variant (citroensap, augurkennat, enz.).
-Shotjes en "wie drinkt"-regels pas je aan onderaan `questions.js`. Sneltoets D = rad opnieuw draaien.
+Teams kunnen bij het aanmelden "alcoholvrij" aanvinken; de quizmaster kan dit per team aan- of uitzetten met de knop 0.0 in Beheer. Zij krijgen een alcoholvrije variant van het shotje en 0.0-bier.
+Shotjes, bier en "wie drinkt"-regels pas je aan onderaan `questions.js`. Sneltoets D = rad opnieuw draaien.
