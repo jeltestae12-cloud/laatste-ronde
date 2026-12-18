@@ -1,3 +1,7 @@
+@font-face { font-family: 'Kalam'; font-weight: 400; font-display: swap; src: url('lib/fonts/Kalam-400.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-weight: 700; font-display: swap; src: url('lib/fonts/Kalam-700.woff2') format('woff2'); }
+@font-face { font-family: 'Permanent Marker'; font-weight: 400; font-display: swap; src: url('lib/fonts/PermanentMarker-400.woff2') format('woff2'); }
+@font-face { font-family: 'Shrikhand'; font-weight: 400; font-display: swap; src: url('lib/fonts/Shrikhand-400.woff2') format('woff2'); }
 :root {
   --bg: #232427; --panel: #2e3034; --ink: #efe9df; --muted: #a59d91; --accent: #c19a6b;
   --line: color-mix(in srgb, var(--ink) 14%, transparent);
@@ -217,3 +221,100 @@ label.check input { width: 22px; min-height: 22px; height: 22px; accent-color: v
 .tile:hover { border-color: var(--accent); }
 .navhelp { padding: 0 24px 24px; }
 .tile.xl { flex-basis: 130px; }
+
+
+/* =================== Stijl: Feestkroeg =================== */
+/* B — Feestkroeg: stickers, slingers en confetti */
+:root { --paper: #efe3c8; --ink2: #2a1c12; }
+body { background:
+  radial-gradient(ellipse 80% 60% at 50% 110%, #b8662a44, transparent 70%),
+  radial-gradient(ellipse 60% 50% at 10% 0%, #d98d3a33, transparent 70%),
+  linear-gradient(color-mix(in srgb, var(--bg) 40%, #2b1a11), color-mix(in srgb, var(--bg) 30%, #1a110b)) !important; font-family: Kalam, system-ui, sans-serif; }
+h1, .mega, .big, .codebig b, .logo { font-family: Shrikhand, Georgia, serif !important; font-weight: 400 !important; letter-spacing: .01em; }
+.tnum, .bars b, .pl, .stamp { font-family: 'Permanent Marker', sans-serif !important; font-weight: 400; }
+.screen h1 { color: var(--paper); text-shadow: 4px 4px 0 #7a3b22, 8px 8px 0 #0005; transform: rotate(-1.2deg); transform-origin: left; }
+.eyebrow { display: inline-block; align-self: flex-start; font-family: 'Permanent Marker', sans-serif; font-weight: 400; color: var(--ink2) !important; background: var(--accent); padding: 2px 12px; transform: rotate(-2deg); box-shadow: 2px 3px 0 #0006; }
+.screen .eyebrow { font-size: clamp(16px, 1.5vw, 26px); }
+.opts { gap: 18px; }
+.opts li { background: var(--paper); color: var(--ink2); border: 0; box-shadow: 3px 5px 0 #0007; font-family: Kalam, sans-serif; font-weight: 700; position: relative; }
+.opts li::before { content: ""; position: absolute; top: -10px; left: 18%; width: 64px; height: 20px; background: #d9c58fb3; transform: rotate(-6deg); }
+.opts li:nth-child(1) { transform: rotate(-1.8deg); } .opts li:nth-child(2) { transform: rotate(1.4deg); }
+.opts li:nth-child(3) { transform: rotate(1deg); } .opts li:nth-child(4) { transform: rotate(-1.3deg); }
+.opts b { color: #a2442c; font-family: Shrikhand, serif !important; font-weight: 400; }
+.opts li.right { background: var(--accent); color: var(--ink2); transform: rotate(0) scale(1.04); }
+.photo { margin: 6vh 4vw 6vh 0; border: 12px solid #f4ecdc; box-shadow: 0 16px 40px #000c; transform: rotate(3deg); }
+.photo::before, .photo::after { content: ""; position: absolute; z-index: 2; width: 110px; height: 30px; background: #d9c58fcc; }
+.photo::before { top: -16px; left: -30px; transform: rotate(-35deg); } .photo::after { bottom: -16px; right: -30px; transform: rotate(-35deg); }
+.photo.dim::after { inset: auto -30px -16px auto; background: #d9c58fcc; }
+.shottag { font-family: 'Permanent Marker', sans-serif !important; font-weight: 400; transform: rotate(2deg); box-shadow: 2px 3px 0 #0007; }
+/* slinger met lampjes + confetti */
+body::before { content: ""; position: fixed; z-index: 3; left: 0; right: 0; top: 0; height: 46px; pointer-events: none; background:
+  radial-gradient(circle 9px at 50% 30px, #ffd27a 70%, #ffb34a55 75%, transparent 100%) 0 0/110px 46px repeat-x,
+  radial-gradient(ellipse 60px 20px at 55px 0, transparent 92%, #0008 94%, transparent 100%) 0 0/110px 46px repeat-x;
+  filter: drop-shadow(0 0 10px #ffbf5a88); }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 3; background:
+  linear-gradient(30deg, transparent 48%, #c96f5a 48% 52%, transparent 52%) 4% 18%/18px 18px no-repeat,
+  linear-gradient(-40deg, transparent 46%, #d9a441 46% 54%, transparent 54%) 96% 30%/20px 20px no-repeat,
+  linear-gradient(70deg, transparent 46%, #8fa36b 46% 54%, transparent 54%) 48% 96%/18px 18px no-repeat,
+  linear-gradient(10deg, transparent 46%, #efe3c8 46% 54%, transparent 54%) 2% 80%/16px 16px no-repeat,
+  linear-gradient(-70deg, transparent 46%, #6f8fa3 46% 54%, transparent 54%) 58% 8%/18px 18px no-repeat,
+  radial-gradient(circle 5px, #d9a441 98%, transparent) 90% 90%/12px 12px no-repeat,
+  radial-gradient(circle 4px, #c96f5a 98%, transparent) 30% 92%/10px 10px no-repeat,
+  radial-gradient(circle 4px, #8fa36b 98%, transparent) 75% 14%/10px 10px no-repeat,
+  linear-gradient(55deg, transparent 46%, #c96f5a 46% 54%, transparent 54%) 99% 64%/18px 18px no-repeat,
+  linear-gradient(-20deg, transparent 46%, #efe3c8 46% 54%, transparent 54%) 38% 4%/16px 16px no-repeat; }
+.pane { padding-top: 70px; }
+.timer { height: 16px !important; background: #0005; border: 2px solid var(--paper); } .timer i { background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, #e7b55c 12px 24px); }
+.board { padding-top: 80px; }
+.bars .track { background: #0004; border: 2px solid #efe3c855; height: 80%; }
+.bars .track i { background: linear-gradient(90deg, #c98a2a, #e8b04a) !important; box-shadow: inset -14px 0 0 #f6efe0; }
+/* telefoon */
+.team .bar { background: #24160ef0; }
+.team .card { padding-top: 26px; }
+.opt { background: var(--paper); color: var(--ink2); border: 0; box-shadow: 3px 4px 0 #0007; font-family: Kalam, sans-serif; font-weight: 700; }
+.opt b { color: #a2442c; font-family: Shrikhand, serif !important; font-weight: 400; }
+.opt:nth-child(odd) { transform: rotate(-1.2deg); } .opt:nth-child(even) { transform: rotate(1deg); }
+.team h1 { color: var(--paper); text-shadow: 3px 3px 0 #7a3b22; }
+.tphoto { margin: 16px; border: 8px solid #f4ecdc; transform: rotate(1.5deg); box-shadow: 0 10px 24px #000b; }
+button.primary { font-family: 'Permanent Marker', sans-serif; font-weight: 400; box-shadow: 3px 4px 0 #0007; transform: rotate(-1deg); }
+.screen h1 { font-size: clamp(28px, 3.3vw, 58px) !important; line-height: 1.12; }
+.opts { margin: 14px 0; } .opts li { padding: 12px 16px; font-size: clamp(16px, 1.8vw, 28px); }
+.screen .pane { padding-top: 64px; padding-bottom: 28px; }
+.screen .herotext h1 { font-size: clamp(56px, 8vw, 140px) !important; }
+
+/* Feestkroeg: warme houttinten in plaats van grijze vlakken */
+:root { --wood: color-mix(in srgb, var(--panel) 40%, #3b2618); --wood-d: color-mix(in srgb, var(--bg) 35%, #1e130c); }
+button, input, select, .dlist li, .chip, .side, .rules { background-color: var(--wood); }
+button.primary { background: var(--accent); }
+button.ghost { background: transparent; }
+.panel { background: var(--wood-d); }
+.side { border-left-color: #0005; }
+.buffet, .wheelside { background: transparent; }
+.dlist li { box-shadow: 2px 3px 0 #0005; }
+.dlist.rank li.turn { background: color-mix(in srgb, var(--accent) 30%, var(--wood)); }
+.shotcard { background: var(--paper); color: var(--ink2); border: 0; box-shadow: 4px 6px 0 #0007; position: relative; }
+.shotcard::before { content: ""; position: absolute; top: -10px; left: 50%; width: 70px; height: 20px; transform: translateX(-50%) rotate(-5deg); background: #d9c58fb3; }
+.shotcard:nth-child(4n+1) { transform: rotate(-2.5deg); } .shotcard:nth-child(4n+2) { transform: rotate(1.8deg); }
+.shotcard:nth-child(4n+3) { transform: rotate(1.2deg); } .shotcard:nth-child(4n) { transform: rotate(-1.4deg); }
+.shotcard b { font-family: Shrikhand, serif !important; font-weight: 400; color: #7a3b22; }
+.shotcard small { color: #6b5a48; }
+.shotcard.taken { opacity: .5; }
+.shotcard.taken small { color: var(--ink2); }
+.wheel { border-color: var(--paper); box-shadow: 0 0 0 8px #3b2618, 0 0 40px #ffbf5a44, 0 14px 50px #000b; }
+.wheel em { font-family: 'Permanent Marker', sans-serif !important; font-weight: 400; }
+.pointer { border-top-color: var(--paper); }
+.chip { background: var(--paper); color: var(--ink2); border: 0; font-weight: 700; box-shadow: 2px 3px 0 #0006; }
+.chip:nth-child(odd) { transform: rotate(-2deg); } .chip:nth-child(even) { transform: rotate(1.5deg); }
+.qr { transform: rotate(-2deg); box-shadow: 4px 6px 0 #0007; }
+.verdict { font-family: Shrikhand, serif !important; font-weight: 400; text-shadow: 3px 3px 0 #0006; }
+.screen .dlist.big li { font-family: Kalam, sans-serif; font-weight: 700; }
+.tile.now { background: color-mix(in srgb, var(--accent) 30%, var(--wood)); }
+/* telefoon: geen lampjes over de kopbalk */
+body.team::before { top: 52px; height: 34px; background-size: 80px 34px, 80px 34px; opacity: .8;
+  background-image: radial-gradient(circle 6px at 50% 22px, #ffd27a 70%, #ffb34a55 75%, transparent 100%), radial-gradient(ellipse 44px 14px at 40px 0, transparent 92%, #0008 94%, transparent 100%); }
+.team .card { padding-top: 46px; }
+@media (min-width: 1600px) {
+  .screen h1 { font-size: clamp(28px, 3.4vw, 76px) !important; }
+  .opts li { font-size: clamp(16px, 1.9vw, 40px); padding: 16px 20px; }
+  .screen .dlist li { font-size: clamp(15px, 1.3vw, 28px); }
+}

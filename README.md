@@ -8,6 +8,8 @@ Pubquiz met drie schermen, allemaal op dezelfde site:
 
 **Overzicht (O)**: een dia-overzicht van alle rondes en vragen, zoals in een slideshow. Klik op een dia om erheen te springen; pijltje links = vorige dia. Gespeelde vragen openen met het antwoord, zodat scores en rondeshotjes blijven kloppen; nieuwe vragen starten met de tijd.
 
+Stijl: "Feestkroeg" (lampjes, confetti, briefjes met tape). Lettertypes Shrikhand, Permanent Marker en Kalam staan in `lib/fonts`, dus ze laden ook zonder Google Fonts.
+
 Vragen aanpassen: bewerk `questions.js`. Foto's komen van Pexels, muziekfragmenten zijn previews van Apple Music.
 De live koppeling loopt via de openbare MQTT-server broker.emqx.io (zonder account). Voeg `&b=hivemq` toe aan alle links om een andere server te gebruiken.
 Testen op één computer zonder internetkoppeling: voeg `?local=1` toe.
