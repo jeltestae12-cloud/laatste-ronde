@@ -180,3 +180,18 @@ label.check input { width: 22px; min-height: 22px; height: 22px; accent-color: v
 .pointer { position: absolute; z-index: 2; left: 50%; top: -3%; transform: translateX(-50%); width: 0; height: 0; border-left: 22px solid transparent; border-right: 22px solid transparent; border-top: 44px solid var(--ink); filter: drop-shadow(0 3px 4px #000a); }
 .wheelscr .stamp { flex: none; }
 @media (max-width: 800px) { .wheelbox { width: 86vw; } .wheelside { padding: 24px 0; } }
+
+/* schattingsvraag en shotjes kiezen */
+.shottag.est { background: var(--accent); color: #1b1a18; }
+.screen .shottag.est { animation: none; }
+.dlist.rank li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-left-color: var(--line); }
+.dlist.rank li:first-child { border-left-color: var(--accent); }
+.dlist.rank li.turn { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+.dlist .pl { font-family: Oswald, sans-serif; color: var(--accent); min-width: 1.4em; }
+.buffet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 40%), 1fr)); gap: 14px; align-content: center; padding: clamp(20px, 4vw, 60px); background: color-mix(in srgb, var(--panel) 60%, var(--bg)); }
+.shotcard { padding: 18px 16px; background: var(--panel); border: 2px solid var(--accent); text-align: center; display: grid; gap: 4px; transition: opacity .4s; }
+.shotcard b { font: 700 clamp(20px, 2vw, 34px) Oswald, sans-serif; }
+.shotcard small { color: var(--muted); font-size: clamp(12px, 1vw, 16px); }
+.shotcard.taken { opacity: .35; border-color: var(--line); }
+.shotcard.taken small { color: var(--ink); font-weight: 600; }
+.opt.pk { justify-content: center; font-weight: 600; }
