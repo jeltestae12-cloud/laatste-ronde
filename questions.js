@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink; rate: 0.72 speelt vertraagd af, 1.45 versneld).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec 21:45, Blur, Verve en Backstreet Boys";
+window.QUIZ_VERSION = "18 dec 22:00, met overzicht";
 
 window.QUIZ = {
   name: "Laatste Ronde",

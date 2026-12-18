@@ -477,20 +477,91 @@ function hostView() {
     H.phase = "question";
     H.endsAt = Date.now() + H.dur * 1000;
     H.audioN++;
+    (H.done ||= {})[qk(H.r, H.q)] = true;
+  }
+  // Is deze vraag al gespeeld? Dan tonen we hem met antwoord, zodat niemand opnieuw kan antwoorden.
+  const played = (r, q) => !!(H.done?.[qk(r, q)] || Object.keys(H.ans[qk(r, q)] || {}).length);
+  function openQ(r, q) {
+    H.r = r; H.q = q;
+    if (played(r, q)) H.phase = "reveal"; else startQuestion();
+  }
+  // Zijn de rondeshotjes van deze ronde al verdeeld?
+  const pickDone = r => Object.keys(H.teams).length > 0 && Object.keys(H.teams).every(id => H.rshot[r]?.[id] !== undefined);
+
+  // ---------- overzicht (als de dia-sorteerder van een slideshow) ----------
+  // Dia's: per ronde het titelscherm, alle vragen en de stand.
+  const slides = [{ k: "lobby" }];
+  Q.rounds.forEach((rd, r) => {
+    slides.push({ k: "intro", r });
+    rd.questions.forEach((_, q) => slides.push({ k: "q", r, q }));
+    slides.push({ k: "scores", r });
+  });
+  slides.push({ k: "end" });
+  function slideNow() {
+    const ph = H.phase;
+    return slides.findIndex(d =>
+      ph === "lobby" ? d.k === "lobby" : ph === "end" ? d.k === "end"
+      : ph === "intro" ? d.k === "intro" && d.r === H.r
+      : ph === "scores" || ph === "drink" ? d.k === "scores" && d.r === H.r
+      : d.k === "q" && d.r === H.r && d.q === H.q);
+  }
+  function goSlide(i) {
+    const d = slides[i];
+    if (!d) return;
+    if (H.phase === "question") {                  // lopende vraag netjes afsluiten, antwoorden blijven bewaard
+      closeQ();
+      // Per ongeluk geopend en nog niemand geantwoord? Dan telt hij niet als gespeeld.
+      if (!Object.keys(H.ans[qk(H.r, H.q)] || {}).length) delete H.done[qk(H.r, H.q)];
+    }
+    if (d.k === "lobby") H.phase = "lobby";
+    else if (d.k === "end") H.phase = "end";
+    else if (d.k === "intro") { H.r = d.r; H.q = 0; H.phase = "intro"; }
+    else if (d.k === "scores") { H.r = d.r; H.q = Q.rounds[d.r].questions.length - 1; H.phase = "scores"; }
+    else openQ(d.r, d.q);
+    toggleNav(false);
+    changed();
+  }
+  function prevSlide() { const i = slideNow(); if (i > 0) goSlide(i - 1); }
+  function navHtml() {
+    const now = slideNow();
+    const tile = (i, label, sub, cls = "") => `<button class="tile ${cls} ${i === now ? "now" : ""}" data-slide="${i}"><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+    const kindTxt = (r, q) => !drankOn() ? "" : kindOf(r, q) === "shot" ? "shot" : kindOf(r, q) === "bier" ? "bier" : "";
+    const typeTxt = x => x.t === "est" ? "schatting" : x.audio ? "muziek" : x.img ? "foto" : x.t === "mc" ? "keuze" : "open";
+    let html = `<div class="navrow">${tile(0, "Aanmelden", "QR-code", "wide xl")}</div>`;
+    Q.rounds.forEach((rd, r) => {
+      html += `<div class="navround"><p class="eyebrow">Ronde ${r + 1} · ${esc(rd.title)}${pickDone(r) ? " · rondeshotjes verdeeld" : ""}</p><div class="navrow">`;
+      slides.forEach((d, i) => {
+        if (d.r !== r) return;
+        if (d.k === "intro") html += tile(i, "Titel", "", "wide");
+        else if (d.k === "scores") html += tile(i, "Stand", "", "wide");
+        else {
+          const x = rd.questions[d.q];
+          const n = x.t === "est" ? "S" : String(rd.questions.slice(0, d.q).filter(y => y.t !== "est").length + 1);
+          html += tile(i, n, [typeTxt(x), kindTxt(r, d.q)].filter(Boolean).join(" · "), (played(r, d.q) ? "done" : "") + (x.t === "est" ? " est" : ""));
+        }
+      });
+      html += `</div></div>`;
+    });
+    html += `<div class="navrow">${tile(slides.length - 1, "Einde", "winnaar", "wide xl")}</div>`;
+    return html;
+  }
+  function toggleNav(open) {
+    const p = $("#nav"); p.hidden = open === undefined ? !p.hidden : !open;
+    if (!p.hidden) { togglePanel(false); $("#navGrid").innerHTML = navHtml(); }
   }
   function next() {
     const last = Q.rounds[H.r].questions.length - 1;
     switch (H.phase) {
-      case "lobby": H.phase = "intro"; H.r = 0; H.q = 0; break;
-      case "intro": H.q = 0; startQuestion(); break;
+      case "lobby": H.phase = "intro"; H.q = 0; break;
+      case "intro": openQ(H.r, 0); break;
       case "question": closeQ(); break;
       case "closed": H.phase = "reveal"; break;
       case "reveal":
-        if (cur().t === "est" && drankOn() && Object.keys(H.teams).length) { startPick(); break; }
-        if (H.q < last) { H.q++; startQuestion(); } else H.phase = "scores"; break;
+        if (cur().t === "est" && drankOn() && Object.keys(H.teams).length && !pickDone(H.r)) { startPick(); break; }
+        if (H.q < last) openQ(H.r, H.q + 1); else H.phase = "scores"; break;
       case "pick":
         if (pickTurn()) { pickRest(); break; }
-        if (H.q < last) { H.q++; startQuestion(); } else H.phase = "scores"; break;
+        if (H.q < last) openQ(H.r, H.q + 1); else H.phase = "scores"; break;
       case "scores":
         if (H.drank === "rad" && Object.keys(H.teams).length) { H.phase = "drink"; spinNow(); break; }
       // fallthrough: zonder drankspel meteen door
@@ -503,7 +574,7 @@ function hostView() {
     const last = Q.rounds[H.r].questions.length - 1;
     return {
       lobby: "Start de quiz", intro: Q.rounds[H.r].questions[0]?.t === "est" ? "Start met de schattingsvraag" : "Eerste vraag", question: "Stop de tijd", closed: "Toon het antwoord",
-      reveal: cur()?.t === "est" && drankOn() && Object.keys(H.teams).length ? "Rondeshotjes kiezen" : H.q < last ? "Volgende vraag" : "Toon de stand",
+      reveal: cur()?.t === "est" && drankOn() && Object.keys(H.teams).length && !pickDone(H.r) ? "Rondeshotjes kiezen" : H.q < last ? "Volgende vraag" : "Toon de stand",
       pick: pickTurn() ? "Verdeel de rest willekeurig" : H.q < last ? "Volgende vraag" : "Toon de stand",
       scores: H.drank === "rad" && Object.keys(H.teams).length ? "Draai het Rad van de Kater" : H.r < Q.rounds.length - 1 ? `Naar ronde ${H.r + 2}` : "Toon de winnaar",
       drink: H.r < Q.rounds.length - 1 ? `Naar ronde ${H.r + 2}` : "Toon de winnaar", end: "Quiz is klaar"
@@ -513,7 +584,12 @@ function hostView() {
   let started = false, idle = 0;
   app.innerHTML = `<div id="scr" class="scr"></div>
     <div id="dock" class="dock"><i id="net" class="net"></i><span>Code <b id="dcode"></b></span>
-      <button id="dockNext" class="primary"></button><button id="openPanel">Beheer</button></div>
+      <button id="dockPrev" title="Vorige (pijltje links)">Vorige</button><button id="dockNext" class="primary"></button><button id="openNav">Overzicht</button><button id="openPanel">Beheer</button></div>
+    <div id="nav" class="panel nav" hidden>
+      <header class="bar"><strong class="logo">${esc(Q.name)}</strong><span>Overzicht</span><span class="warn">Klik op een dia om erheen te gaan · Ook op de tv te zien</span><button id="closeNav" class="ghost">Sluiten</button></header>
+      <main id="navGrid" class="navgrid"></main>
+      <p class="small navhelp">Gespeelde vragen (doorgestreept) openen met het antwoord, zodat scores en rondeshotjes blijven kloppen. Nieuwe vragen starten met de tijd. Sneltoetsen: O = overzicht, pijltje links = vorige, Esc = sluiten.</p>
+    </div>
     <div id="panel" class="panel" hidden>
     <header class="bar"><strong class="logo">${esc(Q.name)}</strong><span>Beheer</span><span class="warn">Let op: dit is ook op de tv te zien</span><button id="closePanel" class="ghost">Sluiten</button></header>
     <main class="hgrid">
@@ -532,7 +608,7 @@ function hostView() {
         <p class="small" id="drankUitleg"></p>
         <p class="small">Tik bij een team op 0.0 om het alcoholvrij te laten spelen.</p>
         <div class="row"><button id="reset" class="ghost">Nieuwe quiz starten</button></div>
-        <p class="small">Sneltoetsen: spatie = volgende, B = beheer, F = volledig scherm, P = +15 sec, R = fragment opnieuw, D = rad opnieuw draaien.</p>
+        <p class="small">Sneltoetsen: spatie = volgende, pijltje links = vorige, O = overzicht, B = beheer, F = volledig scherm, P = +15 sec, R = fragment opnieuw, D = rad opnieuw draaien.</p>
         <p class="small">Versie ${esc(window.QUIZ_VERSION || "?")} · ${Q.rounds.reduce((n, r) => n + r.questions.filter(q => q.t === "est").length, 0)} schattingsvragen</p>
       </aside>
     </main></div>
@@ -543,6 +619,9 @@ function hostView() {
     if (e.target.closest?.("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === " " || k === "arrowright" || k === "enter") { e.preventDefault(); next(); }
+    else if (k === "arrowleft") { e.preventDefault(); prevSlide(); }
+    else if (k === "o") toggleNav();
+    else if (k === "escape") { toggleNav(false); togglePanel(false); }
     else if (k === "b") togglePanel();
     else if (k === "f") fs();
     else if (k === "p" && H.phase === "question") { H.endsAt += 15000; changed(); }
@@ -551,13 +630,15 @@ function hostView() {
   });
   const wake = () => { $("#dock").classList.remove("hide"); clearTimeout(idle); idle = setTimeout(() => $("#dock").classList.add("hide"), 3000); };
   addEventListener("mousemove", wake); wake();
-  function togglePanel(open) { const p = $("#panel"); p.hidden = open === undefined ? !p.hidden : !open; }
+  function togglePanel(open) { const p = $("#panel"); p.hidden = open === undefined ? !p.hidden : !open; if (!p.hidden) $("#nav").hidden = true; }
 
   function render() {
     applyTheme(H.r);
     $("#dcode").textContent = H.code;
     $("#dockNext").textContent = nextLabel();
     $("#dockNext").disabled = H.phase === "end";
+    $("#dockPrev").disabled = slideNow() <= 0;
+    if (!$("#nav").hidden) $("#navGrid").innerHTML = navHtml();
     $("#linkTxt").textContent = teamLink(H.code);
     $("#dur").value = String(H.dur);
     $("#drank").value = H.drank;
@@ -627,6 +708,10 @@ function hostView() {
     if (b.id !== "reset") confirmReset = false;
     if (b.id === "next" || b.id === "dockNext") next();
     else if (b.id === "openPanel") togglePanel(true);
+    else if (b.id === "openNav") toggleNav(true);
+    else if (b.id === "closeNav") toggleNav(false);
+    else if (b.id === "dockPrev") prevSlide();
+    else if (b.dataset.slide !== undefined) goSlide(Number(b.dataset.slide));
     else if (b.id === "closePanel") togglePanel(false);
     else if (b.id === "plus") { H.endsAt += 15000; changed(); }
     else if (b.id === "replay") { H.audioN++; changed(); }

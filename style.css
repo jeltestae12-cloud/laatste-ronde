@@ -200,3 +200,20 @@ label.check input { width: 22px; min-height: 22px; height: 22px; accent-color: v
 .screen .shottag.beer { animation: none; }
 .rshots { margin-top: 14px; }
 .rshots b { color: var(--accent); }
+
+/* Overzicht voor de quizmaster (dia-sorteerder) */
+.nav .navgrid { padding: 18px 24px; display: grid; gap: 14px; }
+.navround .eyebrow { margin: 0 0 6px; }
+.navrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { flex: 0 0 92px; white-space: nowrap; min-width: 0; min-height: 64px; padding: 8px 10px; display: grid; place-content: center; gap: 2px; text-align: center; }
+.tile b { font-size: 22px; line-height: 1; }
+.tile small { font-size: 11px; color: var(--muted); }
+.tile.wide { flex-basis: 96px; }
+.tile.wide b { font-size: 16px; }
+.tile.est { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.tile.done { opacity: .55; }
+.tile.done b { text-decoration: line-through; }
+.tile.now { opacity: 1; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.tile:hover { border-color: var(--accent); }
+.navhelp { padding: 0 24px 24px; }
+.tile.xl { flex-basis: 130px; }
