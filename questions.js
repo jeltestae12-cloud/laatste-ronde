@@ -5,7 +5,7 @@
 // img: Pexels-foto-id, audio: iTunes-fragment (id + previewlink; rate: 0.72 speelt vertraagd af, 1.45 versneld).
 // Pas hier vragen aan; de app leest alles uit deze lijst.
 
-window.QUIZ_VERSION = "18 dec, Feestkroeg";
+window.QUIZ_VERSION = "18 dec, Feestkroeg, bar-vragen aangepast";
 
 window.QUIZ = {
   name: "Laatste Ronde",
@@ -101,11 +101,11 @@ window.QUIZ = {
         { t: "est", q: "Hoeveel liter bier ging er op het Oktoberfest van 2026 doorheen?", a: 6700000, unit: "liter", show: "Ongeveer 6,7 miljoen liter" },
         { t: "mc", q: "Welke bessen geven gin en jenever hun smaak?", o: ["Vlierbessen", "Jeneverbessen", "Bramen", "Kruisbessen"], a: 1 },
         { t: "mc", q: "In welk land drinken ze per inwoner het meeste bier?", o: ["Duitsland", "België", "Ierland", "Tsjechië"], a: 3 },
-        { t: "mc", q: "Welke cocktail is dit?", img: 31495463, o: ["Negroni", "Tequila Sunrise", "Aperol Spritz", "Mojito"], a: 2 },
-        { t: "open", q: "Van welke plant wordt tequila gemaakt?", img: 11390607, a: ["agave", "blauwe agave", "agaves"], show: "Agave (blauwe agave)" },
+        { t: "open", q: "Welke cocktail is dit?", img: 31495463, a: ["aperol spritz", "aperol spritzer", "spritz", "aperol"], show: "Aperol Spritz" },
+        { t: "mc", q: "Van welke plant wordt tequila gemaakt?", img: 11390607, o: ["Cactus", "Agave", "Suikerriet", "Aloë vera"], a: 1, show: "Agave (blauwe agave)" },
         { t: "mc", q: "Wat zit er NIET in een Long Island Iced Tea?", o: ["Wodka", "Tequila", "Whisky", "Gin"], a: 2 },
         { t: "mc", q: "Met welke plant is hop familie?", img: 17739194, o: ["Hennep", "Druif", "Klimop", "Gerst"], a: 0, show: "Hennep (allebei hennepfamilie)" },
-        { t: "mc", q: "Waar staat IPA voor?", o: ["Imperial Pale Ale", "India Pale Ale", "Irish Pale Ale", "International Pale Ale"], a: 1 },
+        { t: "open", q: "Waar staat IPA voor?", a: ["india pale ale", "indian pale ale", "india pale"], show: "India Pale Ale" },
         { t: "mc", q: "Uit welk land komt Jägermeister?", o: ["Oostenrijk", "Zwitserland", "Duitsland", "Denemarken"], a: 2 }
       ]
     }
